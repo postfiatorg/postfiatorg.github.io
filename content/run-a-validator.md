@@ -21,7 +21,7 @@ copyMarkdownId: "pftL1v2ValidatorCopyTool"
 
 > **Status on 28 November 2026: not yet open to outside operators.** This page describes how the program will work. A first pre-release is out, but you cannot follow this page end to end today:
 >
-> - **Released as a pre-release:** [`v0.4.1-devnet2-p3`](https://github.com/postfiatorg/postfiatl1v2/releases/tag/v0.4.1-devnet2-p3) carries signed releases, `postfiat-node upgrade`, `postfiat-node top`, the read-replica RPC profiles and `postfiat-node tasknode-bind`. One developer holds all three release keys today, and the six Foundation validators do not run this release yet. A new node can join from a full snapshot; a pruned snapshot does not work yet ([postfiatl1v2#320](https://github.com/postfiatorg/postfiatl1v2/issues/320)).
+> - **Released as a pre-release:** [`v0.5.0-devnet2`](https://github.com/postfiatorg/postfiatl1v2/releases/tag/v0.5.0-devnet2) carries signed releases, `postfiat-node upgrade`, `postfiat-node top`, the read-replica RPC profiles and `postfiat-node tasknode-bind`. The six Foundation validators run this build since 28 November (rolled by script as `train-a-r9`; they do not use `postfiat-node upgrade` yet). One developer holds all three release keys today. A new node can join from a full snapshot; a pruned snapshot does not work yet ([postfiatl1v2#320](https://github.com/postfiatorg/postfiatl1v2/issues/320)).
 > - **Not running yet:** the three-observer uptime feed and the public read servers. There is no `releases.postfiat.org` yet; releases are on GitHub, and `--channel-url` names the manifest of the release you want.
 > - **Not built yet:** the commands to apply and be ratified as a validator.
 > - **Running today:** six Foundation validators on `postfiat-wan-devnet-2`. The uptime rule and the 14 days of grace are not enforced yet, and the $20 monthly credit is not paid yet.
@@ -136,7 +136,7 @@ esac
 
 # The release to install. Releases are listed at
 # https://github.com/postfiatorg/postfiatl1v2/releases
-RELEASE_TAG="v0.4.1-devnet2-p3"
+RELEASE_TAG="v0.5.0-devnet2"
 RELEASE_BASE="https://github.com/postfiatorg/postfiatl1v2/releases/download/$RELEASE_TAG"
 curl -fsSL "$RELEASE_BASE/release-manifest.json" -o /tmp/release-manifest.json
 curl -fsSL "$RELEASE_BASE/postfiat-node-${PF_ARCH}" -o /tmp/postfiat-node
@@ -386,7 +386,7 @@ postfiat-node top \
   --data-dir /var/lib/postfiat/validator-0 \
   --uptime-feed-url https://uptime.postfiat.org/v1/feed.json \
   --observer-keyset-file /etc/postfiat/observer-keyset.json \
-  --release-manifest-url https://github.com/postfiatorg/postfiatl1v2/releases/download/v0.4.1-devnet2-p3/release-manifest.json \
+  --release-manifest-url https://github.com/postfiatorg/postfiatl1v2/releases/download/v0.5.0-devnet2/release-manifest.json \
   --release-keyset-file /etc/postfiat/release-keyset.json
 
 # One-shot JSON snapshot (schema: postfiat-node-top-snapshot-v1) for scripts/alerts:
