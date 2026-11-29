@@ -129,21 +129,23 @@ And it does not prove the reasoning is good, or that the brief was fair. Those a
 
 So the record has now been produced on four machines from four owners. Post Fiat still did the renting. A replay by someone else, on machines we never touch, is the next milestone, and the list above is everything they need.
 
-## The new primitive: feedback anyone can replay
+## A transcript is not replayable
 
-A transcript tells you what was said. When the meeting ends, it is finished. You can read it, and you cannot ask it anything.
+The obvious objection is that a lab could get the same result by publishing its meeting notes. It could not, and the reason is the whole point of this post.
 
-A pinned model with a pinned brief is a different kind of thing. It is a rule. Put a question to it and it gives an answer, and it gives that same answer to everyone, every time. The founder cannot get one answer and a holder another.
+A transcript is a claim about what happened. You cannot run it again. If a line was cut, softened or added afterwards, nothing in the transcript tells you. You are back to trusting whoever published it, which is exactly the position holders are in today.
 
-That is a new governance primitive, and it works as a social contract.
+A replayable record checks itself. Take the published prompt, run it through the published model, and you get the published answer or you do not. One changed word in the record shows up as a different hash. Nobody has to be believed.
+
+That is the difference between a bank statement and a ledger. The statement is the bank's account of what happened. The ledger is something you run yourself. Crypto exists because the second is better than the first.
+
+It also means the record does not end when the session does. A transcript can only be read. This can be asked. Anyone can put a question to the same brief and the same model and get an answer with the same standing as any answer the founder got. The founder cannot get one answer and a holder another.
+
+So this is a new governance primitive, and it works as a social contract:
 
 - **Before a decision,** everyone knows what the organization's reasoning will be held against: this brief, this model, these settings.
 - **After a decision,** anyone can test it. Take the brief, ask whether the decision follows, and publish what comes back.
-- **When someone suspects steering,** they can ask the question the founder did not ask. The answer has the same standing as any answer the founder got, because it comes from the same fixed counterpart.
-
-None of that is possible with meeting minutes, a recorded call or a forum thread. Those are records. This is a rule that anyone can invoke.
-
-Blockchains did the same thing for money. They replaced "trust the statement the bank sends you" with "run the rule yourself." This is that move, applied to the reasoning of the organization at the center.
+- **When someone suspects steering,** they can ask the question the founder did not ask.
 
 The alternative is worse. Today the feedback on a lab's plan comes from inside the lab, or from nobody.
 
