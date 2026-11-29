@@ -2,7 +2,7 @@
 title: "Towards Replayable Governance"
 date: 2026-11-29T00:00:00Z
 draft: true
-summary: "Every cryptocurrency has two layers: a ledger anyone can replay, and an organization at its center whose reasoning nobody can. Post Fiat ran its first governance session as a public dialogue with a pinned model, reproduced on two separate machines, ending in a recorded decision that anyone can read, check and re-run."
+summary: "Every cryptocurrency has two layers: a ledger anyone can replay, and an organization at its center whose reasoning nobody can. Post Fiat ran its first governance session as a public dialogue with a pinned model, reproduced on two separate machines, ending in a recorded decision that anyone can read and check, and that anyone with the same hardware can re-run."
 author: "Post Fiat"
 categories:
   - Governance
@@ -57,15 +57,15 @@ None of this is a scandal. Somebody has to gather people, money and a plan. A pr
 
 The problem is narrower. **The reasoning is off the record.** When Ripple proposes an amendment, there is no public file that says what the company knew, what it weighed, and why it chose this over that. The same is true of a foundation's grant decision or an exchange's listing call. Public proposal forums show the debate once a proposal exists. They do not show how the organization chose what to propose. Holders see the output. They cannot check the argument behind it, cannot re-run it, and cannot point to the step where it went wrong.
 
-## Two different problems
+## Two halves of governance
 
-It helps to keep two ideas apart, because they are usually blurred together.
+When people say "governance" in crypto they usually mean the vote. The vote is only the visible half.
 
-**Replayable governance** is about votes. Who voted, on what, and how the count came out. On most serious chains this is already solved. Validator votes are public and anyone can recount them.
+**Replayable votes.** Who voted, on what, and how the count came out. On most serious chains this half is solved. Validator votes are public and anyone can recount them.
 
-**A replayable lab** is about reasons. Why was this the proposal? What did the organization at the center believe when it set this priority? No major protocol publishes this in a form that can be re-run.
+**A replayable lab.** Why was this the proposal? What did the organization at the center believe when it set this priority? No major protocol publishes this in a form that can be re-run.
 
-This post is an argument for the second. Recounting votes on a menu tells you nothing about who wrote the menu. Post Fiat's aim is to make the organization at its own center replayable, starting with its founder.
+Governance is both halves. The industry replays the first and calls the job done. Recounting votes on a menu tells you nothing about who wrote the menu. So the title of this post says "towards": replayable governance is not reached until the lab is replayable too. That second half is the subject here, and Post Fiat's aim is to make the organization at its own center replayable, starting with its founder.
 
 ## What we ran
 
@@ -73,7 +73,7 @@ On 29 November 2026 Post Fiat held its first governance session in public, in Hi
 
 It has three parts: a statement of the field, a dialogue, and a decision.
 
-**The statement of the field.** I uploaded a written brief: where trading stands, where listings stand, the state of all ten engineering milestones, and what is going badly. It was pinned to IPFS before the first question, so nobody can later change what the session was told.
+**The statement of the field.** I uploaded a written brief: where trading stands, where listings stand, the state of all ten engineering milestones, and what is going badly. It was pinned to IPFS before the first question, so nobody can later change what the session was told. When the dialogue finds an error in the brief, the brief is not edited. The correction goes into the closing record, and the next session's brief starts from it.
 
 **The dialogue.** I asked questions in the public chat. Each question became a packet: the pinned brief, everything said so far in the session, the recent public chat, and my new message. The packet went to a fixed open-weight model, `DeepSeek-V4.1-Flash-1017`, pinned to an exact revision, with fixed settings and a fixed seed.
 
@@ -99,9 +99,13 @@ The session ran thirteen questions in ninety-seven minutes. A typical answer was
 
 ### What the check proves, and what it leaves to you
 
-The check proves one thing: **this packet, given to this model, produces these words.** Nobody edited the answer afterwards, nobody picked the best of ten tries, and no single machine or operator could have slipped in a different one.
+The check proves one thing: **this packet, given to this model, produces these words.** Nobody edited an answer after it was generated, and no single GPU host could have substituted a different one.
 
-It does not prove the reasoning is good, or that the brief was fair. Those are judgments, and the record exists so that anyone can make them. That is the whole difference from a closed room. You cannot judge reasoning you are not allowed to read.
+It guards against a faulty or dishonest host. It does not guard against the organizer. Post Fiat rented both machines and assembled every packet. The check also cannot show that a question was not reworded until it landed well. What stands against that is the public chat itself: every message I sent is a signed, timestamped post that anyone could watch arrive, including the ones that did not go my way.
+
+And it does not prove the reasoning is good, or that the brief was fair. Those are judgments, and the record exists so that anyone can make them. That is the whole difference from a closed room. You cannot judge reasoning you are not allowed to read.
+
+**Who decides.** The model does not rule. I decide, and I am the one accountable. What changes is that my decision now sits next to the reasoning it came from, and the next session opens by stating what was done about it.
 
 To replay a packet yourself, run it through the same model revision with the same settings on the same class of GPU, and compare the output hashes with the published ones.
 
@@ -174,11 +178,11 @@ The format is old. Socrates wrote nothing. What survives are Plato's dialogues: 
 
 That is what a dialectic is: reasoning carried out as an exchange, where each step is exposed to the other party. Three later ideas explain why the exchange is worth keeping.
 
-- **A position improves by meeting its contradiction.** This is the core of Hegel's dialectic. The TVL exchange above is a small case. "It is not TVL" met "it is literally TVL," and what came out was better than either: it is TVL, and it must be labeled.
+- **A position improves by meeting its contradiction.** This is the core of Hegel's dialectic. The session has a small case. My brief said the follow-up posts did not exist. I said in chat that they did. What came out was more exact than either: they exist, nobody can find them, and the fix is a link, not a week of writing.
 - **A serious claim names what would refute it.** This is Karl Popper's test. The closing record passes it in one sentence.
 - **A decision is legitimate when its reasons were given in public and could be challenged.** This is Jürgen Habermas's argument about public reason.
 
-A lab's planning meeting meets none of these tests from the outside, because the outside cannot see it. A recorded dialogue can be held to all three. Putting a pinned model on the other side adds one more property: the second party is the same for everyone. Any holder can take the brief, ask the same question, and get the same answer. Any holder can also ask a different question and publish what comes back.
+A lab's planning meeting meets none of these tests from the outside, because the outside cannot see it. The first session meets the first two. The third asks for more: the people affected must be able to take part. That is the next phase, described below. Putting a pinned model on the other side adds one more property: the second party is the same for everyone. Any holder can take the brief, ask the same question, and get the same answer. Any holder can also ask a different question and publish what comes back.
 
 ## An alternative to voting and to decree
 
@@ -214,7 +218,9 @@ This is the objection every version of this idea gets, so here is the answer.
 
 It is correct, and it is beside the point. Nothing here claims the model is wiser than a person. The claim is that a transparent, replayable dialogue is better for stakeholders than what they have now. What they have now is an announcement after the fact, and no way to test the reasoning behind it.
 
-The objection compares the new thing to perfection instead of to the alternative. Philosophers call this the nirvana fallacy, or the perfect-solution fallacy. Everyone knows the everyday form of it: "I can't keep to my whole diet, so I may as well have pizza and Coca-Cola every night." Falling short of the ideal is not a reason to choose the worst option on the menu.
+There is a serious version of the objection: a model's output has not earned the standing of a decision. That is right, and the design does not give it that standing. The standing comes from two older things: reasons given in public, and a named person who answers for the outcome. The model's job is narrower. It is a fixed second party that anyone can question in exactly the same way.
+
+The weaker version compares the new thing to perfection instead of to the alternative. Philosophers call this the nirvana fallacy, or the perfect-solution fallacy. Everyone knows the everyday form of it: "I can't keep to my whole diet, so I may as well have pizza and Coca-Cola every night." Falling short of the ideal is not a reason to choose the worst option on the menu.
 
 Governance by replayable dialogue is a progression. The first session had one human, one model and one brief. It still produced what the organizations in the table above do not publish: its reasoning, its reversals, and the condition under which it would be wrong.
 
