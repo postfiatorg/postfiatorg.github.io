@@ -2,7 +2,7 @@
 title: "Towards Replayable Governance"
 date: 2026-11-29T00:00:00Z
 draft: true
-summary: "Every cryptocurrency has two layers: a ledger anyone can replay, and an organization at its center whose reasoning nobody can. Post Fiat ran its first governance session as a public dialogue with a pinned model, on two independent machines, ending in a recorded decision that anyone can re-run."
+summary: "Every cryptocurrency has two layers: a ledger anyone can replay, and an organization at its center whose reasoning nobody can. Post Fiat ran its first governance session as a public dialogue with a pinned model, reproduced on two separate machines, ending in a recorded decision that anyone can read, check and re-run."
 author: "Post Fiat"
 categories:
   - Governance
@@ -20,7 +20,7 @@ The first is a ledger. Validators run the same software over the same transactio
 
 The second is an organization. It decides what gets built, which changes are proposed, who is funded, what the priorities are this quarter. It has a name, an office, a payroll and a group chat. None of it is on the chain.
 
-The first layer can be replayed. The second cannot. This post is about the second layer, and about what Post Fiat did this week to start making it replayable.
+The first layer can be replayed. The second cannot. This post is about the second layer, and about what Post Fiat did this week to start making it replayable. I am Post Fiat's founder. Where this post says "I", the questions and the brief are mine.
 
 ```mermaid
 flowchart TB
@@ -46,16 +46,16 @@ Look at any large network and you find one entity that sets its direction.
 | XRP Ledger | Ripple Labs | 91 of 113 protocol amendments trace directly to Ripple authorship or definition |
 | Solana | Solana Foundation | Its delegation program backs 326 validators, 47% of the validator set |
 | BNB Chain | Binance | The token began as the exchange's own, and the exchange launched the chain |
-| Hyperliquid | Hyperliquid Labs and the Hyper Foundation | Foundation-run validators held most of the stake when a market was delisted in about two minutes |
+| Hyperliquid | Hyperliquid Labs and the Hyper Foundation | Foundation-run validators held most of the stake when a market was delisted in minutes |
 | Ethereum | Consensys and the Ethereum Foundation | One company built the dominant wallet, the dominant node service, a layer-2 network and two client implementations |
 
 We measured the first row ourselves. In [Origination Replay](/blog/origination-replay/) we went through every XRP Ledger amendment and asked where it came from. Four in five have direct Ripple Labs evidence: a Ripple author, a Ripple email address, or a scope Ripple defined. Count the amendments that maintain Ripple's own software or serve its institutional business and the share passes nine in ten. Validators do vote, and the vote is real. But they vote on a menu written upstream.
 
-The Solana Foundation's [delegation dashboard](https://solana.org/delegation-dashboard) reports that its program backs close to half of all validators. Hyperliquid's validators [removed a market and force-settled every position](https://blockworks.com/news/hyperliquid-decentralization-validator-put) in March 2025 while foundation-run validators held the majority of stake. Consensys, founded by an Ethereum co-founder, built MetaMask, Infura, Linea, Besu and Teku.
+The Solana Foundation's [delegation dashboard](https://solana.org/delegation-dashboard) reports that its program backs close to half of all validators. Hyperliquid's validators [removed a market and force-settled every position](https://blockworks.com/news/hyperliquid-decentralization-validator-put) in March 2025 while foundation-run validators held the majority of stake. One [account of the incident](https://rekt.news/hyperliquidate2) puts the vote at about two minutes. Consensys, founded by an Ethereum co-founder, built MetaMask, Infura, Linea, Besu and Teku.
 
 None of this is a scandal. Somebody has to gather people, money and a plan. A protocol with nobody at the center usually goes nowhere. Ripple built the XRP Ledger's entire institutional story, and the network would not exist without it.
 
-The problem is narrower. **The reasoning is off the record.** When Ripple proposes an amendment, there is no public file that says what the company knew, what it weighed, and why it chose this over that. The same is true of a foundation's grant decision or an exchange's listing call. Holders see the output. They never see the argument. They cannot check it, cannot re-run it, and cannot point to the step where it went wrong.
+The problem is narrower. **The reasoning is off the record.** When Ripple proposes an amendment, there is no public file that says what the company knew, what it weighed, and why it chose this over that. The same is true of a foundation's grant decision or an exchange's listing call. Public proposal forums show the debate once a proposal exists. They do not show how the organization chose what to propose. Holders see the output. They cannot check the argument behind it, cannot re-run it, and cannot point to the step where it went wrong.
 
 ## Two different problems
 
@@ -63,7 +63,7 @@ It helps to keep two ideas apart, because they are usually blurred together.
 
 **Replayable governance** is about votes. Who voted, on what, and how the count came out. On most serious chains this is already solved. Validator votes are public and anyone can recount them.
 
-**A replayable lab** is about reasons. Why was this the proposal? What did the organization at the center believe when it set this priority? This is not solved anywhere.
+**A replayable lab** is about reasons. Why was this the proposal? What did the organization at the center believe when it set this priority? No major protocol publishes this in a form that can be re-run.
 
 This post is an argument for the second. Recounting votes on a menu tells you nothing about who wrote the menu. Post Fiat's aim is to make the organization at its own center replayable, starting with its founder.
 
@@ -77,16 +77,16 @@ It has three parts: a statement of the field, a dialogue, and a decision.
 
 **The dialogue.** I asked questions in the public chat. Each question became a packet: the pinned brief, everything said so far in the session, the recent public chat, and my new message. The packet went to a fixed open-weight model, `DeepSeek-V4.1-Flash-1017`, pinned to an exact revision, with fixed settings and a fixed seed.
 
-**The check.** Each packet ran on two separately rented machines, four GPUs each. An answer was published only if all eight GPUs produced exactly the same output, token for token. If the two machines disagreed, nothing was published.
+**The check.** Each packet ran on two separate machines, rented from two different hosts in a GPU marketplace. Each machine has four GPUs, and each GPU holds its own full copy of the model and answers on its own. An answer was published only if all eight copies produced exactly the same output, token for token. If any copy disagreed, nothing was published.
 
-**The decision.** The last packet asked the model to close the session. It returned a record: what was decided, what was corrected, and what would prove the decision wrong.
+**The decision.** The last packet asked the model to close the session. It returned a record: what to do, what was decided, what was corrected, and what would prove the decision wrong.
 
 ```mermaid
 flowchart TB
   B["Statement of the field<br/>(brief, pinned)"] --> P["Packet<br/>brief + dialogue so far<br/>+ public chat + new message"]
   Q["Founder's message<br/>in public chat"] --> P
-  P --> M1["Machine A<br/>4 GPUs"]
-  P --> M2["Machine B<br/>4 GPUs"]
+  P --> M1["Machine A<br/>4 copies of the model"]
+  P --> M2["Machine B<br/>4 copies of the model"]
   M1 --> C{"All 8 outputs<br/>identical?"}
   M2 --> C
   C -->|"yes"| A["Answer posted in public chat<br/>packet + proof pinned"]
@@ -95,14 +95,48 @@ flowchart TB
   A --> D["Closing packet:<br/>the decision"]
 ```
 
-The session ran thirteen questions in ninety-seven minutes. A typical answer was verified about thirty-five seconds after I asked. Every packet and every proof is public. Here are the [first](https://ipfs-testnet.postfiat.org/ipfs/QmSYDTpAjKmMWi1ujGoWoJq8vHmwQH7xFKTXFS2UVdYDLz) and the [last](https://ipfs-testnet.postfiat.org/ipfs/QmRB3KSMuQ7aQ3PgjDbFx1ehHBKyq5SMm3yBRdNrDXhfjk). Each entry carries the hash of the one before it, so the session is a chain of its own.
+The session ran thirteen questions in ninety-seven minutes. A typical answer was checked and posted about thirty-five seconds after I asked. Every packet and every proof is public and addressed by its content hash, so any IPFS gateway serves the same file. Here are the [first](https://ipfs-testnet.postfiat.org/ipfs/QmSYDTpAjKmMWi1ujGoWoJq8vHmwQH7xFKTXFS2UVdYDLz) (`QmSYDTpAjKmMWi1ujGoWoJq8vHmwQH7xFKTXFS2UVdYDLz`) and the [last](https://ipfs-testnet.postfiat.org/ipfs/QmRB3KSMuQ7aQ3PgjDbFx1ehHBKyq5SMm3yBRdNrDXhfjk) (`QmRB3KSMuQ7aQ3PgjDbFx1ehHBKyq5SMm3yBRdNrDXhfjk`). Each entry carries the hash of the one before it, so the session is a chain of its own.
 
-To replay it, take a packet, run it through the same model revision with the same settings, and compare your output to the published one. You should get the same tokens. If you do not, you have found something worth reporting.
+### What the check proves, and what it leaves to you
+
+The check proves one thing: **this packet, given to this model, produces these words.** Nobody edited the answer afterwards, nobody picked the best of ten tries, and no single machine or operator could have slipped in a different one.
+
+It does not prove the reasoning is good, or that the brief was fair. Those are judgments, and the record exists so that anyone can make them. That is the whole difference from a closed room. You cannot judge reasoning you are not allowed to read.
+
+To replay a packet yourself, run it through the same model revision with the same settings on the same class of GPU, and compare the output hashes with the published ones.
 
 ## What it decided
 
-This is the end of the session, as the model wrote it and both machines confirmed it.
+This is the closing record, in full, as the model wrote it and all eight copies confirmed it. A few terms first, because it was written for someone inside the project:
 
+- **The 53** are the validators on Post Fiat's older test network. **The migration** is moving them onto the new chain, which the Foundation alone runs today.
+- **TVL** is total value locked: money deposited in the protocol. The **$420k** is my own.
+- **The RED section** is the part of my brief that said public trading content had failed.
+- **The fee change** is a pending upgrade that assumes one block per second. The chain has no clock yet.
+- **The correlated-group cap** is a rule that no more than two starting validators may share an owner or a hosting provider.
+
+> **Session closed.** Here's the record, plain English.
+>
+> **Core to-dos this week**
+>
+> *Build (engineering):*
+>
+> 1. **The identity tool.** Each of your 53 old-chain validators needs to prove they're the same person on the new chain — a signed note from their old key and their new key. No tool makes that note today. Nothing downstream can start without it.
+> 2. **The vote collector.** Changing the validator set needs most of them to say yes. You can't collect 53 votes by hand.
+> 3. **The sync fix.** A new node still can't download the chain's history to catch up. A willing operator can't start until that works.
+>
+> *Send (you, hours not days):*
+>
+> 4. **The message to the 53, by name.** What's ready, what isn't, what you need from them. Nobody has told them any of this. This is the only way they learn they're supposed to move.
+> 5. **Fix the payout bug.** Someone's 1000 PFT has been frozen since the 24th. You're about to ask 53 people to trust your payout system.
+> 6. **Email auditors for quotes.** Longest wait before the exchange listing, and it's just emails.
+>
+> *Whenever, doesn't compete:*
+>
+> 7. **Status notes on the old trade calls**, linked from the originals. Minutes each. Not this week's blocker.
+>
+> **Drop and delegate:** new chain features, the fee changes, the rest of the pipeline. Real work, doesn't move this.
+>
 > **Decisions recorded**
 >
 > - **The validator gate is a migration, not recruiting.** Your 53 existing validators are the outside validators. They have keys and machines. You don't need strangers.
@@ -116,23 +150,35 @@ This is the end of the session, as the model wrote it and both machines confirme
 > - The RED section is false. The write-ups exist on goodalexander.com. The problem is they aren't linked from the original calls.
 > - The $420k is founder capital. It counts as TVL and must be labeled as such wherever it appears.
 >
+> **Two unknowns that could make this plan wrong**
+>
+> **One.** The rule caps the starting set at two validators per correlated group. If most of your 53 sit on the same hosting provider, the cap may exclude them no matter how willing they are — and the real problem becomes who qualifies, not tooling. I don't know how they're spread.
+>
+> **Two.** There's a $20/month credit for old-chain validators. I don't know if it's actually switched on. If it's dark, the 53 have no money reason to follow you across, and the migration stalls for a reason no code fixes.
+>
 > **Falsifier, on the record:** if the correlated-group cap knocks out most of the 53, this week's build is aimed at the wrong target and this decision was wrong.
 
-Three things in that record are worth noticing.
+Four moments from the session show what a record like this gives a reader.
 
-The model **reversed itself** in public. Early in the session it said the founder's own capital should not count as value locked. I disagreed and gave the reason. It conceded, and the concession is in the record.
+**The model told me no.** I asked whether I should stop work on the chain entirely and write content instead. Its answer began "No — not entirely," and it listed the chain work that only I could do.
 
-The model **corrected the brief**. I had written that follow-up posts on old trade calls did not exist. During the dialogue it came out that they did exist and were simply not linked. The closing record says the brief was wrong, in those words.
+**The model caught my brief contradicting me.** I said in chat that I had already written follow-ups to my old trade calls. It replied: "that contradicts the brief I'm working from." My brief said those write-ups did not exist. They did; they were just not linked. The closing record says the brief was false, in those words.
 
-The record ends with a **falsifier**: one named condition that would show the decision was a mistake. A roadmap meeting does not end by writing down how it could be wrong.
+**The model gave ground to me, and you can read exactly how.** It had said my own $420k "must never appear as TVL in any external document." I objected: "why would founder capital not be TVL. it is literally TVL." It withdrew the line, and it attached a condition: call it TVL, label it founder-provided, and report outside TVL as zero. That reversal moved in my favor, and a skeptical holder should look hardest at exactly that kind of moment. On a closed call you would never know it happened. Here you can read my objection, read the concession, and decide whether it was earned.
+
+**The record ends with a falsifier**: one named condition that would show the decision was a mistake. Few organizations publish the condition under which their own plan is wrong.
 
 ## Why a dialogue
 
 The format is old. Socrates wrote nothing. What survives are Plato's dialogues: a claim, an objection, a revised claim, another objection. People have been replaying those arguments for twenty-four centuries, and a reader today can still stop at any line and say "that step does not follow."
 
-That is what a dialectic is. It is reasoning carried out as an exchange between two parties, where each step is exposed to the other. Hegel built a philosophy on the idea that understanding advances through contradiction and its resolution. Karl Popper's test for a serious claim was that it names what would refute it. Jürgen Habermas argued that a decision is legitimate when the reasons for it were given in public and could be challenged.
+That is what a dialectic is: reasoning carried out as an exchange, where each step is exposed to the other party. Three later ideas explain why the exchange is worth keeping.
 
-A lab's planning meeting has none of these properties. A recorded dialogue has all of them. Putting a pinned model on the other side adds one more: the second party is the same for everyone. Any holder can take the brief, ask the same question, and see whether they get the same answer. Any holder can also ask a different question and publish what comes back.
+- **A position improves by meeting its contradiction.** This is the core of Hegel's dialectic. The TVL exchange above is a small case. "It is not TVL" met "it is literally TVL," and what came out was better than either: it is TVL, and it must be labeled.
+- **A serious claim names what would refute it.** This is Karl Popper's test. The closing record passes it in one sentence.
+- **A decision is legitimate when its reasons were given in public and could be challenged.** This is Jürgen Habermas's argument about public reason.
+
+A lab's planning meeting meets none of these tests from the outside, because the outside cannot see it. A recorded dialogue can be held to all three. Putting a pinned model on the other side adds one more property: the second party is the same for everyone. Any holder can take the brief, ask the same question, and get the same answer. Any holder can also ask a different question and publish what comes back.
 
 ## An alternative to voting and to decree
 
@@ -144,29 +190,33 @@ This is not a claim that the method is right. It is a claim that it is a third o
 - **A decree** is how most protocols are run in practice. The organization at the center decides, and announces.
 - **A replayable dialectic** records the reasoning itself and lets anyone test it.
 
-Governments are already reaching for the first half of this. Albania appointed an AI system, [Diella](https://time.com/7324934/albania-ai-minister-diella/), to its cabinet in September 2025 to oversee public procurement. The United Arab Emirates set up a [Regulatory Intelligence Office](https://en.aletihad.ae/news/uae/4569345/uae-to-become-first-country-to-utilise-ai-in-writing-laws) in April 2025 to use AI in drafting and amending law. The United Kingdom's ["Humphrey" tools](https://www.resultsense.com/news/2025-10-16-uk-government-ai-tool-saves-75000-days-annual-consultation-analysis/) sorted more than fifty thousand public consultation responses in about two hours. Sweden's prime minister [said he asks a chatbot](https://www.techpolicy.press/when-politicians-mistake-ai-hype-for-strategy/) for second opinions. Taiwan's [vTaiwan](https://www.peoplepowered.org/news-content/digital-participation-case-study-taiwan) process uses language models to summarize citizen deliberation.
+Governments have started putting models into their decisions. Albania appointed an AI system, [Diella](https://time.com/7324934/albania-ai-minister-diella/), to its cabinet in September 2025 to oversee public procurement. The United Arab Emirates set up a [Regulatory Intelligence Office](https://en.aletihad.ae/news/uae/4569345/uae-to-become-first-country-to-utilise-ai-in-writing-laws) in April 2025 to use AI in drafting and amending law. The United Kingdom's ["Humphrey" tools](https://www.resultsense.com/news/2025-10-16-uk-government-ai-tool-saves-75000-days-annual-consultation-analysis/) sorted more than fifty thousand public consultation responses in about two hours. Sweden's prime minister [said he asks a chatbot](https://www.techpolicy.press/when-politicians-mistake-ai-hype-for-strategy/) for second opinions. Taiwan's [vTaiwan](https://www.peoplepowered.org/news-content/digital-participation-case-study-taiwan) process uses language models to summarize citizen deliberation.
 
-Every one of these shares a gap. The public cannot see what the model was told, which model it was, or what it said back. The model is in the room, and the room is still closed. The step Post Fiat takes is to publish all of it: the brief, every prompt, the exact model, every answer, and a proof that two independent machines agree on it.
+These share a gap. In none of them can the public take what the model was told, run it again, and get the same answer. The model is in the room, and the room is still closed. The step Post Fiat takes is to publish all of it: the brief, every prompt, the exact model, every answer, and a proof that two separate machines reproduced it.
 
 ## Yes, it can be steered
 
-A brief can be slanted. A question can be leading. A founder can ask until he gets the answer he wants.
+A brief can be slanted. A question can be leading. A founder can ask until he gets the answer he wants. And a model answering one founder's questions about that founder's own brief could simply hand his view back to him with a neutral face on it.
 
-All of that is true, and all of it is visible. The brief is pinned before the session. Every prompt is published in full. If I leave out a fact, anyone can see it is missing. If I lead the question, anyone can read the question. Anyone can re-run the session with a fairer brief and publish the difference.
+That is the strongest objection to this design, so here is what stands against it today.
 
-In the first session the model caught a false statement in my own brief and wrote the correction into the record. That is the property that matters. Manipulation in a closed room is invisible. Manipulation on a replayable record is evidence.
+- **The steering is on the page.** The brief is pinned before the session. Every prompt is published in full. If I leave out a fact, anyone can see it is missing. If I lead the question, anyone can read the question.
+- **Anyone can run the other side.** Take my brief, fix what you think is slanted, ask the same questions, and publish the difference. The model and its settings are fixed, so the only thing that changed is what you changed.
+- **The model did not just agree.** In the first session it refused one of my proposals, contradicted my brief, and attached a condition to the one point it conceded.
 
-Later systems can lean on this: independent parties who score briefs for what they omit, competing briefs on the same question, validators who replay sessions as a matter of routine. They all depend on the record existing first.
+Manipulation in a closed room is invisible. Manipulation on a replayable record is evidence.
+
+This does not yet limit a determined founder. It exposes him. The limits come from what is built on the record next: independent parties who score a brief for what it omits, competing briefs on the same question, and validators who replay sessions as routine. Each of those needs the record to exist first.
 
 ## "An LLM is not better than a human"
 
 This is the objection every version of this idea gets, so here is the answer.
 
-It is correct, and it is beside the point. Nothing here claims the model is wiser than a person. The claim is that a transparent, replayable dialogue is better for stakeholders than what they have now. What they have now is nothing: no record of the reasoning at the center of the protocols they hold.
+It is correct, and it is beside the point. Nothing here claims the model is wiser than a person. The claim is that a transparent, replayable dialogue is better for stakeholders than what they have now. What they have now is an announcement after the fact, and no way to test the reasoning behind it.
 
-The objection compares the new thing to perfection instead of to the alternative. Philosophers call this the nirvana fallacy, or the perfect-solution fallacy. Everyone knows the everyday form of it: "I can't keep to my whole diet, so I may as well have pizza and Coca-Cola every night." A plan that is imperfect on day one is not thereby worse than no plan.
+The objection compares the new thing to perfection instead of to the alternative. Philosophers call this the nirvana fallacy, or the perfect-solution fallacy. Everyone knows the everyday form of it: "I can't keep to my whole diet, so I may as well have pizza and Coca-Cola every night." Falling short of the ideal is not a reason to choose the worst option on the menu.
 
-Governance by replayable dialogue is a progression. The first session had one human, one model and one brief. It still produced something no lab in this industry publishes: its reasoning, its reversals, and the condition under which it would be wrong.
+Governance by replayable dialogue is a progression. The first session had one human, one model and one brief. It still produced what the organizations in the table above do not publish: its reasoning, its reversals, and the condition under which it would be wrong.
 
 ## From decision to action
 
@@ -183,7 +233,7 @@ flowchart TB
   S2 --> G
 ```
 
-Task Node already routes work. Each Hive board keeps a list of what is wanted. Network task routing matches items to contributors, who submit evidence that is verified before any reward is paid. A governance decision is the natural source of that list. "Build the identity tool" is a decision in the record above, and it is also a task somebody can pick up.
+Task Node already routes work. Each Hive board keeps a list of what is wanted. Network task routing matches items to contributors, who submit evidence that is verified before any reward is paid. A governance record is the natural source of that list. "The identity tool" is item one in the record above. It is also a task somebody can pick up, with a clear test for done: a validator can sign one note with both keys.
 
 The loop closes at the next session, which opens by stating what was done about the last one. Either the work happened or it did not, and that too goes on the record.
 
@@ -193,7 +243,8 @@ Group participation is the next phase. The first session was a dialogue between 
 
 - Only the founder can ask questions today.
 - The founder writes the brief. It is pinned and public, and it is still one person's account.
-- One model was used. A replay needs the same model revision, the same settings and the same class of hardware.
+- One model was used. A replay needs the same model revision, the same settings and the same class of GPU. On other hardware the output can differ.
+- The check proves the record is what the model produced. It does not prove the brief was fair or the reasoning sound.
 - Proofs are pinned to IPFS. Anchoring each one on the Post Fiat chain comes next.
 - Turning decisions into routed tasks is done by hand today.
 
@@ -201,6 +252,6 @@ Group participation is the next phase. The first session was a dialogue between 
 
 Crypto solved replay for ledgers and left the organizations that steer them in the dark. Votes are public. Reasons are not.
 
-Post Fiat's first governance session was a public dialogue that ended in a decision, a set of corrections, and a statement of what would prove it wrong. Two machines agreed on every word, and anyone can run it again.
+Post Fiat's first governance session was a public dialogue that ended in a list of work, a set of decisions, corrections to its own brief, and a statement of what would prove it wrong. Two machines reproduced every word, so the record is what the model said. Whether the reasoning is good is now a question anyone can answer, because anyone can read it.
 
-That is a small start, and it is more than any lab at the center of a protocol shows its holders today.
+That is the first step toward a replayable lab.
