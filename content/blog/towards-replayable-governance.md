@@ -2,7 +2,7 @@
 title: "Towards Replayable Governance"
 date: 2026-11-29T00:00:00Z
 draft: true
-summary: "Every cryptocurrency has two layers: a ledger anyone can replay, and an organization at its center whose reasoning nobody can. Post Fiat ran its first governance session as a public dialogue with a pinned model, reproduced on two separate machines, ending in a recorded decision that anyone can read and check, and that anyone with the same hardware can re-run."
+summary: "Every cryptocurrency has two layers: a ledger anyone can replay, and an organization at its center whose reasoning nobody can. Post Fiat ran its first governance session as a public dialogue with a pinned model. Every answer was reproduced token for token on two machines, so the published words are what the model produced from the published inputs. The next step is replay by outside parties."
 author: "Post Fiat"
 categories:
   - Governance
@@ -101,13 +101,22 @@ The session ran thirteen questions in ninety-seven minutes. A typical answer was
 
 The check proves one thing: **this packet, given to this model, produces these words.** Nobody edited an answer after it was generated, and no single GPU host could have substituted a different one.
 
-It guards against a faulty or dishonest host. It does not guard against the organizer. Post Fiat rented both machines and assembled every packet. The check also cannot show that a question was not reworded until it landed well. What stands against that is the public chat itself: every message I sent is a signed, timestamped post that anyone could watch arrive, including the ones that did not go my way.
+It guards against a faulty or dishonest host. It does not guard against the organizer. Post Fiat rented both machines and assembled every packet.
+
+There is a sharper point. Because the model is open and every setting is fixed, I could run a question privately, see the exact answer, and ask in public only the wording that comes out well. The public chat shows what I asked, not what I might have tried first. Two things stand against that today. Every message I sent is a signed, timestamped post that anyone could watch arrive, including the ones that did not go my way. And the brief and every packet are public, so anyone can put their own questions to the same brief and publish answers I would not have chosen. The full fix is to stop letting one person pick the questions, which is the group phase described below.
 
 And it does not prove the reasoning is good, or that the brief was fair. Those are judgments, and the record exists so that anyone can make them. That is the whole difference from a closed room. You cannot judge reasoning you are not allowed to read.
 
 **Who decides.** The model does not rule. I decide, and I am the one accountable. What changes is that my decision now sits next to the reasoning it came from, and the next session opens by stating what was done about it.
 
-To replay a packet yourself, run it through the same model revision with the same settings on the same class of GPU, and compare the output hashes with the published ones.
+**What a replay needs.** Each pinned file holds the complete prompt, including the chat context, so nothing has to be reconstructed. The published setup is:
+
+- model `deepseek-ai/DeepSeek-V4.1-Flash-1017`, revision `1bae0e1088993b9b82de08f59de5be5a34e42170`;
+- inference engine `inferencekey/deepinfer-sm100-cu132`, revision `6c4ae0ee7c49502a09241faf4abbc515ce4fe17a`;
+- temperature zero, seed `438916795`;
+- four NVIDIA B200 GPUs per machine.
+
+Run a packet on that setup and compare your output hashes with the published ones. Nobody outside Post Fiat has done this yet. The first outside replay, on machines we do not rent, is the next milestone for this work.
 
 ## What it decided
 
@@ -149,7 +158,7 @@ This is the closing record, in full, as the model wrote it and all eight copies 
 > - **Your $420k counts as TVL.** I was wrong to say otherwise. It gets labeled founder-provided, and external TVL is zero.
 > - **The fee change holds** until the block-timing question is settled. Merging a wrong assumption into consensus is expensive to unwind.
 >
-> **Corrections to the packet before it's pinned**
+> **Corrections to the packet before it's pinned** *(the model means the next session's brief; this session's brief was already pinned and is not edited)*
 >
 > - The RED section is false. The write-ups exist on goodalexander.com. The problem is they aren't linked from the original calls.
 > - The $420k is founder capital. It counts as TVL and must be labeled as such wherever it appears.
@@ -162,7 +171,7 @@ This is the closing record, in full, as the model wrote it and all eight copies 
 >
 > **Falsifier, on the record:** if the correlated-group cap knocks out most of the 53, this week's build is aimed at the wrong target and this decision was wrong.
 
-Four moments from the session show what a record like this gives a reader.
+Four moments from the session show what a record like this gives a reader. They are picked by me. All thirteen exchanges are public, so the picking can be checked too.
 
 **The model told me no.** I asked whether I should stop work on the chain entirely and write content instead. Its answer began "No — not entirely," and it listed the chain work that only I could do.
 
@@ -170,7 +179,7 @@ Four moments from the session show what a record like this gives a reader.
 
 **The model gave ground to me, and you can read exactly how.** It had said my own $420k "must never appear as TVL in any external document." I objected: "why would founder capital not be TVL. it is literally TVL." It withdrew the line, and it attached a condition: call it TVL, label it founder-provided, and report outside TVL as zero. That reversal moved in my favor, and a skeptical holder should look hardest at exactly that kind of moment. On a closed call you would never know it happened. Here you can read my objection, read the concession, and decide whether it was earned.
 
-**The record ends with a falsifier**: one named condition that would show the decision was a mistake. Few organizations publish the condition under which their own plan is wrong.
+**The record ends by naming how it could be wrong**: one condition, checkable this week, that would show the work was aimed at the wrong target. Few organizations publish that about their own plan.
 
 ## Why a dialogue
 
@@ -179,16 +188,14 @@ The format is old. Socrates wrote nothing. What survives are Plato's dialogues: 
 That is what a dialectic is: reasoning carried out as an exchange, where each step is exposed to the other party. Three later ideas explain why the exchange is worth keeping.
 
 - **A position improves by meeting its contradiction.** This is the core of Hegel's dialectic. The session has a small case. My brief said the follow-up posts did not exist. I said in chat that they did. What came out was more exact than either: they exist, nobody can find them, and the fix is a link, not a week of writing.
-- **A serious claim names what would refute it.** This is Karl Popper's test. The closing record passes it in one sentence.
+- **A serious claim names what would refute it.** This is Karl Popper's test. The closing record does this in one sentence, and the condition it names can be checked.
 - **A decision is legitimate when its reasons were given in public and could be challenged.** This is Jürgen Habermas's argument about public reason.
 
 A lab's planning meeting meets none of these tests from the outside, because the outside cannot see it. The first session meets the first two. The third asks for more: the people affected must be able to take part. That is the next phase, described below. Putting a pinned model on the other side adds one more property: the second party is the same for everyone. Any holder can take the brief, ask the same question, and get the same answer. Any holder can also ask a different question and publish what comes back.
 
 ## An alternative to voting and to decree
 
-Post Fiat exists to ask what a society run with AI would look like. Our answer so far is that it looks like this: informed dialogues between people and models, kept on a record that anyone can replay.
-
-This is not a claim that the method is right. It is a claim that it is a third option.
+Post Fiat exists to ask what a society run with AI would look like. Our answer so far: informed dialogues between people and models, kept on a record that can be replayed. This is not a claim that the method is right. It is a claim that it is a third option.
 
 - **A democracy** counts preferences. It records who voted and for what. It does not record why, and it does not require anyone to answer an objection.
 - **A decree** is how most protocols are run in practice. The organization at the center decides, and announces.
@@ -256,8 +263,6 @@ Group participation is the next phase. The first session was a dialogue between 
 
 ## The short version
 
-Crypto solved replay for ledgers and left the organizations that steer them in the dark. Votes are public. Reasons are not.
-
-Post Fiat's first governance session was a public dialogue that ended in a list of work, a set of decisions, corrections to its own brief, and a statement of what would prove it wrong. Two machines reproduced every word, so the record is what the model said. Whether the reasoning is good is now a question anyone can answer, because anyone can read it.
+Votes are public. Reasons are not. Post Fiat's first governance session put the reasons on a record: a list of work, a set of decisions, corrections to its own brief, and a statement of how it could be wrong. Two machines reproduced every word. Whether the reasoning is good is now a question anyone can answer, because anyone can read it.
 
 That is the first step toward a replayable lab.
