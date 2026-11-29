@@ -75,7 +75,7 @@ That second half is the subject here. What Post Fiat is building is the equivale
 
 On 29 November 2026 Post Fiat held its first governance session in public, in Hive Chat on Task Node. Anyone could watch it happen.
 
-It has three parts: a statement of the field, a dialogue, and a decision.
+It has four parts: a statement of the field, a dialogue, a check, and a decision.
 
 **The statement of the field.** I uploaded a written brief: where trading stands, where listings stand, the state of all ten engineering milestones, and what is going badly. It was pinned to IPFS before the first question, so nobody can later change what the session was told. When the dialogue finds an error in the brief, the brief is not edited. The correction goes into the closing record, and the next session's brief starts from it.
 
@@ -128,6 +128,24 @@ And it does not prove the reasoning is good, or that the brief was fair. Those a
 | Replay afterwards | 2 different | 2 different | 104 of 104 |
 
 So the record has now been produced on four machines from four owners. Post Fiat still did the renting. A replay by someone else, on machines we never touch, is the next milestone, and the list above is everything they need.
+
+## The new primitive: feedback anyone can replay
+
+A transcript tells you what was said. When the meeting ends, it is finished. You can read it, and you cannot ask it anything.
+
+A pinned model with a pinned brief is a different kind of thing. It is a rule. Put a question to it and it gives an answer, and it gives that same answer to everyone, every time. The founder cannot get one answer and a holder another.
+
+That is a new governance primitive, and it works as a social contract.
+
+- **Before a decision,** everyone knows what the organization's reasoning will be held against: this brief, this model, these settings.
+- **After a decision,** anyone can test it. Take the brief, ask whether the decision follows, and publish what comes back.
+- **When someone suspects steering,** they can ask the question the founder did not ask. The answer has the same standing as any answer the founder got, because it comes from the same fixed counterpart.
+
+None of that is possible with meeting minutes, a recorded call or a forum thread. Those are records. This is a rule that anyone can invoke.
+
+Blockchains did the same thing for money. They replaced "trust the statement the bank sends you" with "run the rule yourself." This is that move, applied to the reasoning of the organization at the center.
+
+The alternative is worse. Today the feedback on a lab's plan comes from inside the lab, or from nobody.
 
 ## What it decided
 
