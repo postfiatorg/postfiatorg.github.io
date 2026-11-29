@@ -11,7 +11,7 @@
       <a href="/agents/"{{ if eq .RelPermalink "/agents/" }} aria-current="page"{{ end }}>Agents</a>
       <a href="{{ if .IsHome }}#task-feed{{ else }}/#task-feed{{ end }}">Task Feed</a>
       <a href="/validator-benchmark/"{{ if eq .RelPermalink "/validator-benchmark/" }} aria-current="page"{{ end }}>Benchmark</a>
-      <a href="/validator-setup/"{{ if eq .RelPermalink "/validator-setup/" }} aria-current="page"{{ end }}>Validators</a>
+      <a href="/validators/"{{ if or (eq .RelPermalink "/validators/") (eq .RelPermalink "/run-a-validator/") (eq .RelPermalink "/validator-setup/") }} aria-current="page"{{ end }}>Validators</a>
     </nav>
     <div class="nav-actions">
       <a href="https://github.com/postfiatorg" target="_blank" rel="noopener">GitHub</a>
