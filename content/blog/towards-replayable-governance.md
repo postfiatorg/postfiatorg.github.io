@@ -65,7 +65,11 @@ When people say "governance" in crypto they usually mean the vote. The vote is o
 
 **A replayable lab.** Why was this the proposal? What did the organization at the center believe when it set this priority? No major protocol publishes this in a form that can be re-run.
 
-Governance is both halves. The industry replays the first and calls the job done. Recounting votes on a menu tells you nothing about who wrote the menu. So the title of this post says "towards": replayable governance is not reached until the lab is replayable too. That second half is the subject here, and Post Fiat's aim is to make the organization at its own center replayable, starting with its founder.
+Put it in one line: **the XRP Ledger has an amendment process. Ripple does not.** The ledger's changes go through a public vote. The company's choice of what to build and propose goes through no public process at all. The same holds for every row in the table above.
+
+Governance is both halves. The industry replays the first and calls the job done. Recounting votes on a menu tells you nothing about who wrote the menu. So the title of this post says "towards": replayable governance is not reached until the lab is replayable too.
+
+That second half is the subject here. What Post Fiat is building is the equivalent of making Ripple, the company, replayable. The comparison in this post is never with a ledger's vote. It is with the meeting inside the company that decided what would be put to a vote. Post Fiat holds that meeting in public, starting with its founder.
 
 ## What we ran
 
