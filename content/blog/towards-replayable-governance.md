@@ -2,7 +2,7 @@
 title: "Towards Replayable Governance"
 date: 2026-11-29T00:00:00Z
 draft: true
-summary: "Every cryptocurrency has two layers: a ledger anyone can replay, and an organization at its center whose reasoning nobody can. Post Fiat ran its first governance session as a public dialogue with a pinned model. Every answer was reproduced token for token on two machines, so the published words are what the model produced from the published inputs. The next step is replay by outside parties."
+summary: "Every cryptocurrency has two layers: a ledger anyone can replay, and an organization at its center whose reasoning nobody can. Post Fiat ran its first governance session as a public dialogue with a pinned model, then replayed all thirteen answers on different machines. Every output matched."
 author: "Post Fiat"
 categories:
   - Governance
@@ -120,7 +120,14 @@ And it does not prove the reasoning is good, or that the brief was fair. Those a
 - temperature zero, seed `438916795`;
 - four NVIDIA B200 GPUs per machine.
 
-Run a packet on that setup and compare your output hashes with the published ones. Nobody outside Post Fiat has done this yet. The first outside replay, on machines we do not rent, is the next milestone for this work.
+**We replayed it on different machines.** After the session closed and its two machines were released, we rented two more, each from a different owner than either original and from each other. We gave them only the thirteen prompts taken from the published proof files. All 104 outputs (thirteen questions, four model copies, two machines) matched the published hashes exactly. The [replay report](/benchmarks/governance-session1-replay-20261129/replay-report.json) lists every machine, GPU and hash.
+
+| | Machines | Owners | Outputs matching the published record |
+| --- | --- | --- | --- |
+| Live session | 2 | 2 | 104 of 104 |
+| Replay afterwards | 2 different | 2 different | 104 of 104 |
+
+So the record has now been produced on four machines from four owners. Post Fiat still did the renting. A replay by someone else, on machines we never touch, is the next milestone, and the list above is everything they need.
 
 ## What it decided
 
@@ -267,6 +274,6 @@ Group participation is the next phase. The first session was a dialogue between 
 
 ## The short version
 
-Votes are public. Reasons are not. Post Fiat's first governance session put the reasons on a record: a list of work, a set of decisions, corrections to its own brief, and a statement of how it could be wrong. Two machines reproduced every word. Whether the reasoning is good is now a question anyone can answer, because anyone can read it.
+Votes are public. Reasons are not. Post Fiat's first governance session put the reasons on a record: a list of work, a set of decisions, corrections to its own brief, and a statement of how it could be wrong. Four machines from four owners produced the same words. Whether the reasoning is good is now a question anyone can answer, because anyone can read it.
 
 That is the first step toward a replayable lab.
