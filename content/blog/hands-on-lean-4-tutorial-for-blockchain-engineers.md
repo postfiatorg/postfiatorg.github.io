@@ -17,9 +17,11 @@ tags:
   - Post Fiat
 ---
 
-Unit tests check the inputs you thought of. Fuzzers sample a state space far too large to cover. When a protocol invariant depends on integer rounding or on what happens after ten thousand transactions, the question worth answering is stronger: does the invariant hold for every input and every sequence of transitions?
+AI agents now write a large and growing share of protocol code, and they write it faster than anyone can review it. On a blockchain that code holds money and cannot be recalled once it ships. Lean 4 is the tool that makes this combination workable: an agent writes the proof, and Lean's small kernel checks it. A wrong proof is rejected no matter how confident the agent was, so you can accept ten thousand lines of agent-written proof without reading them. What is left for a human is short: read the statement of each theorem and decide whether it says what the protocol needs.
 
-[Lean 4](https://lean-lang.org/) answers that question with a machine-checked proof. Section 2 lists Solana and Ethereum projects built with it, and Post Fiat uses it for its own protocol packages (see the companion post, [Lean Verification on Post Fiat](/blog/lean-verification-on-post-fiat/)).
+That changes what an engineer working with agents can promise. Unit tests check the inputs someone thought of, and fuzzers sample a state space far too large to cover. A Lean theorem covers every input and every sequence of transitions, including the rounding edge case and the ten-thousandth transaction. The specification the theorem is about also compiles to a binary, so the same vectors can be run through it and through the Rust or Solidity code the agent wrote, and any drift between the two fails CI.
+
+[Lean 4](https://lean-lang.org/) is already used this way. Section 2 lists Solana and Ethereum projects built with it, and Post Fiat uses it for its own protocol packages (see the companion post, [Lean Verification on Post Fiat](/blog/lean-verification-on-post-fiat/)).
 
 This guide is for engineers who have never used a theorem prover. It walks through one project, `TinyVault`:
 
