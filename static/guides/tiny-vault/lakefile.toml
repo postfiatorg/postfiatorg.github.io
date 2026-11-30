@@ -1,0 +1,16 @@
+name = "tiny_vault"
+version = "0.2.0"
+defaultTargets = ["TinyVault", "Audit", "tiny_vault_check"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "TinyVault"
+
+[[lean_lib]]
+name = "Audit"
+
+[[lean_exe]]
+name = "tiny_vault_check"
+root = "Main"
