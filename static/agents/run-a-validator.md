@@ -7,7 +7,7 @@
 > - **Not built yet:** the commands to apply and be ratified as a validator.
 > - **Running today:** six Foundation validators on `postfiat-wan-devnet-2`. The uptime rule and the 14 days of grace are not enforced yet, and the $20 monthly credit is not paid yet.
 >
-> The hardware numbers below are estimates until the measured ones are published.
+> The hardware numbers below are provisional (minimum: 4 processors, 8 GB RAM, 200 GB disk) until live block timing is explained and storage growth is measured.
 
 > **Looking for the legacy `postfiatd` testnet chain?** See the [Legacy Testnet Validator Setup (`/validator-setup/`)](/validator-setup/). This page is the single canonical guide for **`postfiatl1v2`** validators and read-replica RPC nodes.
 
@@ -25,16 +25,16 @@ There is **no separate RPC codebase**. Validators, private loopback RPC nodes, a
 
 ---
 
-## 1. Requirements, Measured Hardware Sizing & Firewall
+## 1. Requirements, Provisional Hardware Sizing & Firewall
 
-### Recommended Hardware
+### Provisional Hardware Sizing
 
-| Resource | Minimum (Validator Only) | Recommended (Validator + Read-Replica RPC) | Notes |
+| Resource | Provisional Minimum (Validator Only) | Recommended (Validator + Read-Replica RPC) | Notes |
 | --- | --- | --- | --- |
 | **OS** | Ubuntu 22.04 LTS / 24.04 LTS (`x86_64` or `aarch64`) | Ubuntu 24.04 LTS (`x86_64` or `aarch64`) | Native `systemd` with cgroup v2 required for consensus/RPC isolation |
-| **CPU** | 4 vCPU (dedicated or low-steal) | 8 vCPU | ML-DSA-65 signature verification + isolated RPC cgroup |
+| **CPU** | 4 processors (vCPU, dedicated or low-steal) | 8 vCPU | ML-DSA-65 signature verification + isolated RPC cgroup |
 | **RAM** | 8 GB | 16 GB | Consensus + `redb` page cache; RPC replica capped at `MemoryHigh=3G` / `MemoryMax=4G` |
-| **Disk** | 250 GB NVMe SSD | 500 GB NVMe SSD | `postfiat-node upgrade` enforces **`>= 2×` chain-data free space + binary + 512 MiB** before every upgrade |
+| **Disk** | 200 GB NVMe SSD | 500 GB NVMe SSD | `postfiat-node upgrade` enforces **`>= 2×` chain-data free space + binary + 512 MiB** before every upgrade |
 | **Network** | 100 Mbps symmetric, 1 TB/mo | 1 Gbps symmetric, 2+ TB/mo | Low-jitter connectivity; latency-fair uptime scoring does not penalize distant regions |
 | **Est. Monthly Cost** | ~$25–$40/mo | ~$45–$75/mo | Bare-metal or non-crowded cloud VPS (distinct provider/region improves set diversity) |
 
