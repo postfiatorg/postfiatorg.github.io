@@ -31,8 +31,8 @@ elif [ "${1:-}" = "--skip-replay" ]; then
   echo "  SKIPPED on request (--skip-replay)"
 else
   echo "FAIL: LEAN4CHECKER is not set. Build lean4checker for this toolchain:" >&2
-  echo "  git clone --branch v4.20.0 https://github.com/leanprover/lean4checker && (cd lean4checker && lake build)" >&2
-  echo "then run: LEAN4CHECKER=\$PWD/lean4checker/.lake/build/bin/lean4checker ./ci.sh" >&2
+  echo "  git clone --branch v4.20.0 https://github.com/leanprover/lean4checker ../lean4checker && (cd ../lean4checker && lake build)" >&2
+  echo "then run: LEAN4CHECKER=\$PWD/../lean4checker/.lake/build/bin/lean4checker ./ci.sh" >&2
   echo "or run ./ci.sh --skip-replay to leave this stage out." >&2
   exit 1
 fi
@@ -42,7 +42,11 @@ if lake env lean scratch/NaiveAttempt.lean >stuck.log 2>&1; then
   echo "FAIL: scratch/NaiveAttempt.lean compiled; the naive capacity is not provable" >&2
   exit 1
 fi
-grep -q "omega could not prove the goal" stuck.log
+if ! grep -q "omega could not prove the goal" stuck.log; then
+  echo "FAIL: scratch/NaiveAttempt.lean failed for a different reason:" >&2
+  cat stuck.log >&2
+  exit 1
+fi
 echo "  rejected as documented: omega could not prove the goal"
 rm -f stuck.log
 

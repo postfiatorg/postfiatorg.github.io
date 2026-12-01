@@ -17,11 +17,11 @@ tags:
   - Post Fiat
 ---
 
-AI agents now write a large and growing share of protocol code, and they write it faster than anyone can review it. On a blockchain that code holds money and cannot be recalled once it ships. Lean 4 is the tool that makes this combination workable: an agent writes the proof, and Lean's small kernel checks it. A wrong proof is rejected no matter how confident the agent was, so you can accept ten thousand lines of agent-written proof without reading them. What is left for a human is short: read the statement of each theorem and decide whether it says what the protocol needs.
+AI agents now write a large and growing share of protocol code, faster than anyone can review it line by line. On a blockchain that code holds money and cannot be recalled once it ships. Lean 4 gives an engineer working with agents firm ground: the agent writes the proof, and Lean's small kernel checks it. A wrong proof is rejected no matter how confident the agent was, so the proofs themselves never need a human reader. Human attention goes to the part that is short and readable: the specification, and the statement of each theorem about it.
 
-That changes what an engineer working with agents can promise. Unit tests check the inputs someone thought of, and fuzzers sample a state space far too large to cover. A Lean theorem covers every input and every sequence of transitions, including the rounding edge case and the ten-thousandth transaction. The specification the theorem is about also compiles to a binary, so the same vectors can be run through it and through the Rust or Solidity code the agent wrote, and any drift between the two fails CI.
+That changes what an engineer working with agents can promise. Unit tests check the inputs someone thought of, and fuzzers sample a state space far too large to cover. A Lean theorem covers every input and every sequence of transitions of the model it is about, including the rounding edge case and the ten-thousandth transaction. The model also compiles to a binary, so the Rust or Solidity implementation can be run against it on the same test vectors, and CI fails on any disagreement those vectors expose. The proof covers the model completely. Differential testing ties the code to the model.
 
-[Lean 4](https://lean-lang.org/) is already used this way. Section 2 lists Solana and Ethereum projects built with it, and Post Fiat uses it for its own protocol packages (see the companion post, [Lean Verification on Post Fiat](/blog/lean-verification-on-post-fiat/)).
+[Lean 4](https://lean-lang.org/) is in use for this today. Section 2 lists Solana and Ethereum projects built with it, and Post Fiat uses it for its own protocol packages (see the companion post, [Lean Verification on Post Fiat](/blog/lean-verification-on-post-fiat/)).
 
 This guide is for engineers who have never used a theorem prover. It walks through one project, `TinyVault`:
 
@@ -327,7 +327,8 @@ A theorem is proved inside a `by` block with tactics. Each tactic transforms the
 | `obtain ⟨a, b⟩ := h` | Split a hypothesis `h : A ∧ B` into its parts | Taking the invariant apart |
 | `rename_i h` | Name a hypothesis that `split` left unnamed | Referring to a guard that was passed |
 | `apply lemma` | Reduce the goal to the premises of `lemma` | Monotonicity of division |
-| `exact e`, `refine ⟨_, _⟩` | Supply the proof term, or its skeleton | Assembling the parts of the invariant |
+| `exact e` | Supply the proof term directly | Assembling the parts of the invariant |
+| `dsimp only` | Reduce `{ s with ... }.field` to the field's value | Preparing a goal for `omega` |
 | `t1 <;> t2`, `all_goals t` | Run a tactic on every open goal | Handling Alice and Bob with one script |
 | `intro h` | Assume the left side of an implication or a negation | Proving that an error cannot occur |
 | `induction xs` | Induction over a list | Blocks of any length |
@@ -442,7 +443,7 @@ Three companions are proved the same way:
 | :--- | :--- |
 | `execBlock_preserves_bounded` | From any state with `Bounded s`, solvent or not, every block ends in a `Bounded` state |
 | `bounded_balances_fit` | In a `Bounded` state each balance is at most `U128_MAX`, although `step` never bound-checks a balance |
-| `redeem_never_short_of_assets` | In a state with `Inv s`, no redemption is refused with `insufficientAssets`. It can still be refused as `overflow` when `amount * navFloor` exceeds `u128` |
+| `redeem_never_short_of_assets` | In a state with `Inv s`, no redemption is refused with `insufficientAssets`. It can still be refused as `overflow` when `amount * navFloor` exceeds `u128`, or as `badConfig` when `unitScale` is zero |
 
 ### Step 4: When a proof gets stuck
 
@@ -584,7 +585,7 @@ theorem execBlock_witness :
   ⟨by decide, by decide, by decide⟩
 ```
 
-**Hidden axioms.** `sorry` closes any goal by appealing to an axiom called `sorryAx`, and a user-declared `axiom` can assert anything. `Audit.lean` runs at build time and fails the build in four situations: a theorem in its required list is missing, the number of hand-written theorems in the namespace differs from the list, a vault module declares something outside the namespace, or any definition or theorem in the `TinyVault` namespace depends on an axiom other than Lean's three standard ones. Those are `propext` (propositions that imply each other are equal), `Quot.sound` (quotient types behave as expected) and `Classical.choice` (classical reasoning). They are part of Lean's ordinary logic and nearly every Lean development accepts them. It discovers the constants itself by walking the environment, so a new theorem cannot be left out of the audit by forgetting to list it.
+**Hidden axioms.** `sorry` closes any goal by appealing to an axiom called `sorryAx`, and a user-declared `axiom` can assert anything. `Audit.lean` runs at build time and fails the build in four situations: a theorem in its required list is missing, the number of hand-written theorems in the namespace differs from the list, a vault module declares something outside the namespace, or any definition or theorem in the `TinyVault` namespace depends on an axiom other than Lean's three standard ones. Those are `propext` (propositions that imply each other are equal), `Quot.sound` (quotient types behave as expected) and `Classical.choice` (classical reasoning). They are part of Lean's ordinary logic and nearly every Lean development accepts them. The audit discovers the constants itself by walking the environment, so a new theorem cannot be left out of the audit by forgetting to list it.
 
 Planting an axiom shows the audit working. Adding these two lines to `Proofs.lean`
 
@@ -603,12 +604,12 @@ error: Audit.lean:59:0: TinyVault.everything_is_solvent depends on disallowed ax
 
 `Audit.lean` uses `#eval` to run a metaprogram, and `ci.sh` bans `#eval` and `run_cmd` in the specification, the proofs and the driver. Both rules stand. Build-time code execution is how an agent or a careless edit could tamper with a build, so it is allowed in exactly one file, which contains no vault logic and no theorems, and which a reviewer reads in full.
 
-Finally `lean4checker` replays the compiled `TinyVault.Spec` and `TinyVault.Proofs` through the kernel in a separate process. `lean4checker` is built from source at the tag matching the toolchain:
+Finally `lean4checker` replays the compiled `TinyVault.Spec` and `TinyVault.Proofs` through the kernel in a separate process. `lean4checker` is built from source at the tag matching the toolchain. Clone it next to the project, not inside it, so the scan in `ci.sh` does not read its sources:
 
 ```bash
-git clone --branch v4.20.0 https://github.com/leanprover/lean4checker
-(cd lean4checker && lake build)
-LEAN4CHECKER=$PWD/lean4checker/.lake/build/bin/lean4checker ./ci.sh
+git clone --branch v4.20.0 https://github.com/leanprover/lean4checker ../lean4checker
+(cd ../lean4checker && lake build)
+LEAN4CHECKER=$PWD/../lean4checker/.lake/build/bin/lean4checker ./ci.sh
 ```
 
 Without `LEAN4CHECKER`, `ci.sh` fails at that stage and prints these commands. `./ci.sh --skip-replay` leaves the stage out and says so in its last line.
@@ -652,7 +653,7 @@ Four design choices make the comparison worth something.
 **Coverage is reported.** The generator tracks the vault state while it builds each block, so it can aim at the edges: a mint of exactly the capacity, a mint of capacity plus one, a redeem of balance plus one. The run prints how often each outcome occurred.
 
 ```bash
-LEAN4CHECKER=$PWD/lean4checker/.lake/build/bin/lean4checker ./ci.sh
+LEAN4CHECKER=$PWD/../lean4checker/.lake/build/bin/lean4checker ./ci.sh
 ```
 
 ```text
@@ -1762,8 +1763,8 @@ elif [ "${1:-}" = "--skip-replay" ]; then
   echo "  SKIPPED on request (--skip-replay)"
 else
   echo "FAIL: LEAN4CHECKER is not set. Build lean4checker for this toolchain:" >&2
-  echo "  git clone --branch v4.20.0 https://github.com/leanprover/lean4checker && (cd lean4checker && lake build)" >&2
-  echo "then run: LEAN4CHECKER=\$PWD/lean4checker/.lake/build/bin/lean4checker ./ci.sh" >&2
+  echo "  git clone --branch v4.20.0 https://github.com/leanprover/lean4checker ../lean4checker && (cd ../lean4checker && lake build)" >&2
+  echo "then run: LEAN4CHECKER=\$PWD/../lean4checker/.lake/build/bin/lean4checker ./ci.sh" >&2
   echo "or run ./ci.sh --skip-replay to leave this stage out." >&2
   exit 1
 fi
@@ -1773,7 +1774,11 @@ if lake env lean scratch/NaiveAttempt.lean >stuck.log 2>&1; then
   echo "FAIL: scratch/NaiveAttempt.lean compiled; the naive capacity is not provable" >&2
   exit 1
 fi
-grep -q "omega could not prove the goal" stuck.log
+if ! grep -q "omega could not prove the goal" stuck.log; then
+  echo "FAIL: scratch/NaiveAttempt.lean failed for a different reason:" >&2
+  cat stuck.log >&2
+  exit 1
+fi
 echo "  rejected as documented: omega could not prove the goal"
 rm -f stuck.log
 
