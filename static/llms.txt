@@ -11,7 +11,7 @@ Post Fiat is XRP 2.0: a private, quantum-resistant Layer 1 for on-chain capital 
 
 - XRP 2.0: keeps the XRP category (known validators, deterministic finality, fixed-supply native asset, fee burn, no validator subsidy) and evolves it for on-chain capital markets
 - Private: Asset-Orchard, a typed-asset extension of Zcash Orchard, settles both legs of a swap in one atomic, shielded transition with per-asset conservation enforced in the proof
-- Quantum resistant: accounts and validators sign with ML-DSA-65 (NIST FIPS 204) from genesis
+- Quantum resistant: Option D post-quantum signatures from genesis (`SLH-DSA-SHA2-256s` root keys + `ML-DSA-87` everyday keys, 32-byte `pf<64-hex>` addresses) on `postfiat-testnet-1`
 - Cobalt: validator-trust changes are protocol state ratified by the current registry ("old rules judge new rules"); AI models read admission evidence and the current registry decides
 - NAVCoins carry a floating NAV backed by proven reserves
 - Task Node is the community intelligence layer: contributors request tasks, submit durable evidence, are verified and earn PFT
@@ -19,9 +19,9 @@ Post Fiat is XRP 2.0: a private, quantum-resistant Layer 1 for on-chain capital 
 
 ## Current status
 
-- The new L1 (postfiatl1v2) has issued its first NAVCoin (A666, opened at NAV $1.000000 with an Ethereum mainnet route), executed private pfUSDC-pNOK swaps, completed proof-authorized pfUSDC bridge round trips and run the Cobalt adversarial governance campaign
-- The Post Fiat validator network (postfiatd) is live with outside validators, a validator history service and explorer, and model-assisted validator-list publication described in the legacy governance whitepaper
-- Task Node is live at https://tasknode.postfiat.org
+- The new L1 (`postfiatl1v2`) is live on `postfiat-testnet-1` across 6 Vultr Option D post-quantum validators (keyed ledger, `SLH-DSA-SHA2-256s` root + `ML-DSA-87` everyday keys, compact consensus votes), with the public explorer live at https://postfiat.org/explorer/ and a live Solana mainnet `PFSOLRC2` `USDC -> PFUSDC` bridge (`4FznXyqn2bYX8c5fdQaNqrZWKvwEmSwCwJAyngunN2G9`); earlier milestones on `postfiatl1v2` include issuing the first NAVCoin (A666), executing private pfUSDC-pNOK swaps, completing proof-authorized pfUSDC bridge round trips, and running the Cobalt adversarial governance campaign
+- The legacy Post Fiat validator network (`postfiatd`) is live with outside validators, a validator history service and explorer, and model-assisted validator-list publication described in the legacy governance whitepaper
+- Task Node is live at https://tasknode.postfiat.org and cut over to `postfiat-testnet-1` with Option D PQ wallets, a 5 PFT starter faucet, and the Solana `PFSOLRC2` `USDC -> PFUSDC` bridge
 
 ## What exists today
 

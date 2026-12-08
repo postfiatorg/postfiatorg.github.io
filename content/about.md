@@ -31,7 +31,7 @@ It is built so that you can privately swap any asset on chain at low cost and ho
 | | XRP Ledger | Post Fiat |
 |---|---|---|
 | Validator trust | Published list file | Protocol state, ratified by Cobalt |
-| Signatures | Classical | ML-DSA-65, post-quantum, from genesis |
+| Signatures | Classical | Option D post-quantum (`SLH-DSA-SHA2-256s` root + `ML-DSA-87` everyday), from genesis |
 | Settlement | Transparent | Private atomic swaps (Asset-Orchard) |
 | Instruments | Issued tokens | NAVCoins with proven reserves |
 | Native supply | Fixed, fees burn | Fixed, fees burn |

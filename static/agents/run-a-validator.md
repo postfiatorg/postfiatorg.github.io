@@ -1,13 +1,13 @@
 # Run a Post Fiat Validator (L1v2)
 
-> **Status on 28 November 2026: not yet open to outside operators.** This page describes how the program will work. A first pre-release is out, but you cannot follow this page end to end today:
+> **Status on 8 December 2026: not yet open to outside operators.** This page describes how the program will work, and you cannot follow it end to end yet:
 >
-> - **Released as a pre-release:** [`v0.5.0-devnet2`](https://github.com/postfiatorg/postfiatl1v2/releases/tag/v0.5.0-devnet2) carries signed releases, `postfiat-node upgrade`, `postfiat-node top`, the read-replica RPC profiles and `postfiat-node tasknode-bind`. The six Foundation validators run this build since 28 November (rolled by script as `train-a-r9`; they do not use `postfiat-node upgrade` yet). One developer holds all three release keys today. A new node can join from a full snapshot; a pruned snapshot does not work yet ([postfiatl1v2#320](https://github.com/postfiatorg/postfiatl1v2/issues/320)).
+> - **Running today:** six Foundation validators on Vultr running **`postfiat-testnet-1`** with the Option D post-quantum profile (`SLH-DSA-SHA2-256s` root + `ML-DSA-87` everyday keys, 32-byte `pf<64-hex>` addresses, keyed ledger, and height-gated compact consensus votes). The public explorer is live at [`/explorer/`](/explorer/) and Task Node has cut over to `postfiat-testnet-1`. The uptime rule and the 14 days of grace are not enforced yet, and the $20 monthly credit is not paid yet.
+> - **Signed pre-release channel (pending `postfiat-testnet-1` refresh):** the latest signed GitHub pre-release tag is still [`v0.5.0-devnet2`](https://github.com/postfiatorg/postfiatl1v2/releases/tag/v0.5.0-devnet2) (for the superseded `postfiat-wan-devnet-2` `ML-DSA-65` devnet, carrying signed releases, `postfiat-node upgrade`, `postfiat-node top`, read-replica RPC profiles, and `postfiat-node tasknode-bind`). The six `postfiat-testnet-1` validators are currently rolled from source; a new signed `postfiat-testnet-1` binary release and `ML-DSA-87` release keyset will replace the `v0.5.0-devnet2` commands below before outside operators join. One developer holds all three release keys today. A new node can join from a full snapshot; a pruned snapshot does not work yet ([postfiatl1v2#320](https://github.com/postfiatorg/postfiatl1v2/issues/320)).
 > - **Not running yet:** the three-observer uptime feed and the public read servers. There is no `releases.postfiat.org` yet; releases are on GitHub, and `--channel-url` names the manifest of the release you want.
 > - **Not built yet:** the commands to apply and be ratified as a validator.
-> - **Running today:** six Foundation validators on `postfiat-wan-devnet-2`. The uptime rule and the 14 days of grace are not enforced yet, and the $20 monthly credit is not paid yet.
 >
-> The hardware numbers below are provisional (minimum: 4 processors, 8 GB RAM, 200 GB disk) until live block timing is explained and storage growth is measured.
+> The hardware numbers below are provisional (minimum: 4 processors, 8 GB RAM, 200 GB disk) until multi-machine `postfiat-testnet-1` WAN scaling baselines (12–25 validators) and storage growth are measured.
 
 > **Looking for the legacy `postfiatd` testnet chain?** See the [Legacy Testnet Validator Setup (`/validator-setup/`)](/validator-setup/). This page is the single canonical guide for **`postfiatl1v2`** validators and read-replica RPC nodes.
 
