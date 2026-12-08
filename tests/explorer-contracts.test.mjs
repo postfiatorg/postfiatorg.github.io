@@ -154,6 +154,10 @@ test('Identity link separation (consensus vs client-verified), stale validator, 
   assert.equal(C.resolveDirectSearchRoute('goodalexander@tasknode.postfiat.org'), '/identity/goodalexander%40tasknode.postfiat.org');
   assert.equal(C.resolveDirectSearchRoute('@goodalexander'), '/identity/goodalexander%40tasknode.postfiat.org');
   assert.equal(C.resolveDirectSearchRoute(PINNED_PAYOUT_ACCOUNT), `/account/${PINNED_PAYOUT_ACCOUNT}`);
+  assert.equal(
+    C.resolveDirectSearchRoute('pf0E886723ED9D5BFF91E5BABB6A7C9516B871AD98384C4203E0A6BB336DDA6AC3'),
+    '/account/pf0e886723ed9d5bff91e5babb6a7c9516b871ad98384c4203e0a6bb336dda6ac3',
+  );
   assert.equal(C.resolveDirectSearchRoute('3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d'), '/identity/3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d');
 });
 

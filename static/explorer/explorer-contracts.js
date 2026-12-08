@@ -282,7 +282,7 @@
   function resolveDirectSearchRoute(query) {
     const q = String(query || '').trim();
     if (!q) return null;
-    if (/^pf[0-9a-f]{40}$/i.test(q)) return `/account/${q.toLowerCase()}`;
+    if (/^pf(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(q)) return `/account/${q.toLowerCase()}`;
     if (/^npub1[0-9a-z]{20,}$/i.test(q)) return `/identity/${encodeURIComponent(q.toLowerCase())}`;
     if (/^[a-z0-9][a-z0-9._-]{0,30}[a-z0-9]@[a-z0-9.-]+\.[a-z]{2,}$/i.test(q)) {
       return `/identity/${encodeURIComponent(q.toLowerCase())}`;

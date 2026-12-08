@@ -190,7 +190,7 @@
       : { consensusVerified: [], clientVerified: [] };
     const linkRow = (l) => `<tr>
       <td><b>${esc(LINK_LABELS[l.kind] || l.kind)}</b>${l.pending_reconfirmation ? ' <span class="tag prop">Pending re-confirmation</span>' : ''}${l.stale_validator ? ` <span class="tag rej">Validator ${esc(l.validator_state || 'stale')}</span>` : ''}</td>
-      <td>${l.kind === 'agent_controller' && /^pf[0-9a-f]{40}$/.test(l.target) ? addr(l.target) : `<span class="hash">${esc(l.target)}</span>${copyBtn(l.target)}`}</td>
+      <td>${l.kind === 'agent_controller' && /^pf(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(l.target) ? addr(l.target) : `<span class="hash">${esc(l.target)}</span>${copyBtn(l.target)}`}</td>
       <td class="r num">${l.linked_at_height ? link(`/block/${l.linked_at_height}`, num(l.linked_at_height)) : '–'}</td>
     </tr>`;
     return `<div class="proto-card id-card">
@@ -256,7 +256,7 @@
     const top = d.stream[0]?.id; const fresh = lastTop && top !== lastTop && !lens; lastTop = top;
     return page(`
       <section class="ex-hero">
-        <div class="big"><small>Devnet · ${esc(d.network.chain_id)} · latest block</small><span class="num">${num(d.height)}</span><span class="since">${d.tip_time ? ago(d.tip_time) : ''}</span></div>
+        <div class="big"><small>Testnet · ${esc(d.network.chain_id)} · latest block</small><span class="num">${num(d.height)}</span><span class="since">${d.tip_time ? ago(d.tip_time) : ''}</span></div>
         <div><p class="status-line"><span class="dot"></span>${d.latest_blocks[0] ? `${d.latest_blocks[0].votes} of 6 validators voted on it` : 'Live'} · blocks are made when there is something to record</p><p class="lede">Every block carries the recorded votes of its validators, signed with post-quantum signatures. Read any operation as a sentence, then check the record behind it.</p></div>
       </section>
       <div class="stats">
@@ -290,7 +290,7 @@
     const lens = q.get('lens') || '', before = q.get('before') || '', rej = q.get('rejected') || '', asset = q.get('asset') || '';
     const d = await get(`/stream?lens=${lens}&before=${before}${rej ? '&rejected=1' : ''}${asset ? '&asset=' + asset : ''}`);
     const chip = (l, t) => `<a class="chip" href="#/stream${l ? `?lens=${l}` : ''}" aria-current="${lens === l && !rej}">${t}</a>`;
-    return page(head('Devnet', 'Operations', 'Every operation on the network, newest first.') +
+    return page(head('Testnet', 'Operations', 'Every operation on the network, newest first.') +
       `<div class="chips">${chip('', 'All')}${Object.entries(LENS).map(([k, v]) => chip(k, esc(v))).join('')}<a class="chip" href="#/stream?rejected=1" aria-current="${!!rej}">Rejected</a></div>
       <ul class="stream">${d.ops.map((o) => opLine(o)).join('') || '<li class="ex-empty">Nothing here.</li>'}</ul>
       <div class="pager">${d.next ? link(`/stream?lens=${lens}${rej ? '&rejected=1' : ''}${asset ? '&asset=' + asset : ''}&before=${d.next}`, 'Older →', 'btn') : ''}</div>`);
@@ -298,7 +298,7 @@
 
   async function blocks(q) {
     const d = await get(`/blocks?before=${q.get('before') || ''}`);
-    return page(head('Devnet', 'Blocks', 'One block per agreed batch. A filled mark is a recorded accepting vote; the ringed mark is the proposer.') +
+    return page(head('Testnet', 'Blocks', 'One block per agreed batch. A filled mark is a recorded accepting vote; the ringed mark is the proposer.') +
       `<table class="ledger tight"><thead><tr><th>Block</th><th>Proposer</th><th>Kind</th><th>Operations</th><th>Votes</th><th>When</th><th>Evidence</th></tr></thead><tbody>
       ${d.blocks.map((b) => `<tr><td>${link(`/block/${b.height}`, num(b.height))}</td><td>${esc(b.proposer)}</td><td>${esc(b.kind)}</td><td class="num">${b.n_ops}</td><td class="num">${b.votes} of 6</td><td>${when(b.time) || '–'}</td><td>${levelTag(b.evidence)}</td></tr>`).join('')}
       </tbody></table><div class="pager">${d.next ? link(`/blocks?before=${d.next}`, 'Older →', 'btn') : ''}</div>`);
@@ -307,10 +307,10 @@
   async function block(h) {
     const d = await get(`/block/${h}`); if (!d) return notFound(`Block ${esc(h)} is not on the network.`);
     const b = d.block;
-    return page(head(`Devnet · ${esc(b.kind)} block`, `Block ${num(b.height)}`,
+    return page(head(`Testnet · ${esc(b.kind)} block`, `Block ${num(b.height)}`,
       `${b.n_ops} operation${b.n_ops === 1 ? '' : 's'}, proposed by ${esc(b.proposer)}, with ${b.votes} recorded accepting votes of 6 (quorum ${b.quorum}).`,
-      `<div class="ex-meta">${levelTag(b.evidence)}${b.time ? `<span class="label">${when(b.time)} · ${esc(utc(b.time))} · time from ${esc(b.time_source === 'validator vote record' ? "a validator's vote record" : 'the explorer seeing the block')}</span>` : ''}</div><div class="ex-meta">${d.prev ? link(`/block/${d.prev}`, '← Block ' + num(d.prev), 'btn sm') : ''}${d.next ? link(`/block/${d.next}`, 'Block ' + num(d.next) + ' →', 'btn sm') : ''}</div>`) +
-      section('Validators') + seals(b) + `<p class="ex-note">Votes use ${esc(b.header.votes?.[0]?.algorithm_id || 'ML-DSA-65')} signatures. A filled mark means the block's certificate records that validator's accepting vote. The explorer has read these votes; it has not checked the signatures itself.</p>` +
+      `<div class="ex-meta">${levelTag(b.evidence)}${b.time ? `<span class="label">${when(b.time)} · ${esc(utc(b.time))} · time from ${esc(b.time_source === 'on-chain block clock' ? 'on-chain block clock' : b.time_source === 'validator vote record' ? "a validator's vote record" : 'the explorer seeing the block')}</span>` : ''}</div><div class="ex-meta">${d.prev ? link(`/block/${d.prev}`, '← Block ' + num(d.prev), 'btn sm') : ''}${d.next ? link(`/block/${d.next}`, 'Block ' + num(d.next) + ' →', 'btn sm') : ''}</div>`) +
+      section('Validators') + seals(b) + `<p class="ex-note">Votes use ${esc(b.header.votes?.[0]?.algorithm_id || 'ML-DSA-87')} signatures. A filled mark means the block's certificate records that validator's accepting vote. The explorer has read these votes; it has not checked the signatures itself.</p>` +
       section('Operations') + `<ul class="stream">${d.ops.map((o) => opLine(o)).join('') || '<li class="ex-empty">This block carries no operations.</li>'}</ul>` +
       section('Record') + `<div class="kv">
         <div>Block hash</div><div>${hashRow(b.hash)}</div>
@@ -341,7 +341,7 @@
       if (v == null || v === '') return '<span class="muted">–</span>';
       if (typeof v === 'object') return `<span class="mono">${esc(JSON.stringify(v)).slice(0, 600)}</span>`;
       const sv = String(v);
-      if (/^pf[0-9a-f]{40}$/.test(sv)) return addr(sv, o.party_labels?.[sv]);
+      if (/^pf(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(sv)) return addr(sv.toLowerCase(), o.party_labels?.[sv] || o.party_labels?.[sv.toLowerCase()]);
       if (k.endsWith('asset_id') && sv.length === 96) return `${link(`/coin/${sv}`, esc(o.asset_names?.[sv] || 'asset'))} <span class="hash">${shortHtml(sv, 10, 6)}</span>`;
       if (k === 'nft_id' && sv.length === 96) return link(`/nft/${sv}`, esc(sv), 'hash lk');
       if (/_hash$|_root$|_id$|nonce|digest|commitment|nullifier|anchor/.test(k) && sv.length > 30) return `<span class="hash" title="${esc(sv)}">${shortHtml(sv, 16, 8)}</span>${copyBtn(sv)}`;
@@ -361,7 +361,7 @@
       : detectedPtr
         ? section('Message pointer', link('/messages', 'All messages →')) + renderMessagePanel({ pointer_version: detectedPtr.version, visibility: 'unknown', order_hash: o.order_hash, certificate_digest: o.certificate_digest })
         : '';
-    return page(head(`Devnet · ${esc(LENS[o.lens] || o.lens)} · ${esc(o.kind.replace(/_/g, ' '))}`, sent(o, true), '',
+    return page(head(`Testnet · ${esc(LENS[o.lens] || o.lens)} · ${esc(o.kind.replace(/_/g, ' '))}`, sent(o, true), '',
       `<div class="ex-meta">${o.message ? msgBadgeForOp(o) : ''}${o.lens === 'private' ? '<span class="tag sealed">Sealed</span>' : ''}${resultTag(o, true)}${b ? levelTag(b.evidence) : ''}<span class="label">${link(`/block/${o.height}`, 'Block ' + num(o.height), 'lk')}${b?.time ? ` · ${when(b.time)} · ${esc(utc(b.time))}` : ''}${o.fee != null ? ` · fee ${num(o.fee)} atoms of PFT` : ''}</span></div>
        <dl class="facts">${o.tx_id ? `<div><dt>${o.order_hash ? 'FastPay order hash' : 'Transaction'}</dt><dd><span class="hash" title="${esc(o.tx_id)}">${shortHtml(o.tx_id, 14, 10)}</span>${copyBtn(o.tx_id)}</dd></div>` : ''}${o.certificate_digest ? `<div><dt>Certificate digest</dt><dd><span class="hash" title="${esc(o.certificate_digest)}">${shortHtml(o.certificate_digest, 14, 10)}</span>${copyBtn(o.certificate_digest)}</dd></div>` : ''}${b ? `<div><dt>Validator votes</dt><dd><span title="Filled: recorded accepting vote. Empty: no vote recorded. Ringed: proposer.">${seals(b, true)}</span> ${b.votes} of 6, proposed by ${esc(b.proposer)}</dd></div>` : ''}</dl>
        ${o.accepted === false ? `<p class="sub ox">The network refused this operation: ${esc(o.message || o.code)}.</p>` : ''}`, 'sentence') +
@@ -381,12 +381,12 @@
     if (!d) return notFound();
     const live = d.live || {};
     const held = (live.lines || []).filter((l) => Number(l.balance) > 0); const empty = (live.lines || []).length - held.length;
-    const known = (l) => l.listed || (l.code === 'PFUSDC' && l.issuer === 'pf23d8831301aa1cce6fdd7bf4a2db2aead1619ba8');
+    const known = (l) => l.listed || (l.code === 'PFUSDC' && ['pf0e886723ed9d5bff91e5babb6a7c9516b871ad98384c4203e0a6bb336dda6ac3', 'pf23d8831301aa1cce6fdd7bf4a2db2aead1619ba8'].includes(String(l.issuer || '').toLowerCase()));
     const main = held.filter(known).sort((a, b) => (a.code === 'PFUSDC') - (b.code === 'PFUSDC')), other = held.filter((l) => !known(l)); const pf = main.filter((l) => l.code === 'PFUSDC');
     const lineRow = (l) => `<tr><td>${link(`/coin/${l.asset_id}`, esc(l.code), 'lk')} ${l.listed ? '<span class="tag lvl">Listed NAVCoin</span>' : known(l) ? `<span class="tag lvl">Bridge series ${esc(l.asset_id.slice(0, 4))}</span>` : '<span class="tag prop">Unlisted</span>'} <span class="hash" title="${esc(l.asset_id)}">asset ${shortHtml(l.asset_id, 8, 4)}</span></td><td class="r num">${fixed(l.balance, l.precision)}</td></tr>`;
     const identity = d.identity || idRes?.identity || null;
     const acctNfts = d.nfts || nftsRes?.nfts || [];
-    return page(head(`Devnet · account${d.label ? ' · ' + esc(d.label) : ''}`, `<span class="mono" style="font-size:.46em;letter-spacing:0">${esc(a)}</span>${copyBtn(a)}`,
+    return page(head(`Testnet · account${d.label ? ' · ' + esc(d.label) : ''}`, `<span class="mono" style="font-size:.46em;letter-spacing:0">${esc(a)}</span>${copyBtn(a)}`,
       d.op_count ? `${num(d.op_count)} operation${d.op_count === 1 ? '' : 's'} since block ${num(d.first_height)}.` : 'No operations name this address yet.', '') +
       (identity ? section('On-chain Identity', link(`/identity/${encodeURIComponent(identity.handle ? `${identity.handle}@${identity.registered_namespace || 'tasknode.postfiat.org'}` : a)}`, 'Open Identity Card →')) + renderIdentityCard(identity, { linkToCard: false, compromised_nostr_pubkey: idRes?.compromised_nostr_pubkey, registrar_history: idRes?.registrar_history }) : '') +
       section('Balances') + (live.error ? `<p class="ex-note">${esc(live.error)}.</p>` : `<table class="ledger tight"><thead><tr><th>Asset</th><th class="r">Balance</th></tr></thead><tbody>
@@ -440,7 +440,7 @@
             <li><b>Public safety:</b> Decoded text is HTML-escaped, display-capped at 64 KiB, and media loads only on click.</li>
           </ul>
         </div>`;
-    return page(head('Devnet · Pillar 2', 'Messages', 'Post-quantum signed message pointers (pf.ptr v5) across FastPay payouts, public records, x402 agent payments, and legacy v4 history.') +
+    return page(head('Testnet · Pillar 2', 'Messages', 'Post-quantum signed message pointers (pf.ptr v5) across FastPay payouts, public records, x402 agent payments, and legacy v4 history.') +
       chipBar + listHtml +
       checkPanel('reported', '{"method":"account_tx","params":{"account":"pf...","limit":20}}', 'returns consensus and FastPay rows (with order_hash, certificate_digest, and decoded memos)'));
   }
@@ -450,13 +450,13 @@
     if (!d) {
       const txFallback = await getOptional(`/tx/${encodeURIComponent(id)}`);
       if (txFallback) return tx(id);
-      return page(head('Devnet · Message', `Message ${shortHtml(id, 14, 10)}`, 'This message pointer is not in the explorer index yet.', '') +
+      return page(head('Testnet · Message', `Message ${shortHtml(id, 14, 10)}`, 'This message pointer is not in the explorer index yet.', '') +
         checkPanel('reported', `{"method":"tx","params":{"tx_id":"${id}"}}`, 'returns the transaction or FastPay order_hash receipt with raw memos') +
         `<div class="btns" style="margin-top:20px">${link('/messages', '← All messages', 'btn')}</div>`);
     }
     const m = d.message || d;
     const badge = C.classifyMessageBadge ? C.classifyMessageBadge(m, payoutPins) : { label: 'Message', cls: 'ok' };
-    return page(head(`Devnet · Message · ${esc(m.pointer_version === 'v4' ? 'pf.ptr v4' : 'pf.ptr v5')}`,
+    return page(head(`Testnet · Message · ${esc(m.pointer_version === 'v4' ? 'pf.ptr v4' : 'pf.ptr v5')}`,
       esc(badge.is_task_reward ? 'Verified Task reward payout' : (m.summary || badge.label)),
       m.height ? `Anchored at block ${num(m.height)}${m.time ? ' · ' + utc(m.time) : ''}.` : '',
       `<div class="ex-meta">${m.tx_id ? link(`/tx/${encodeURIComponent(m.tx_id)}`, 'Open transaction →', 'btn sm') : ''}${link('/messages', '← All messages', 'btn sm')}</div>`) +
@@ -497,7 +497,7 @@
           </ul>
         </div>`;
     const onchainGov = (net?.governance || []).slice(0, 10);
-    return page(head('Devnet · Pillar 1', 'Governance Archive', 'Anchored Hive governance packets, single-block protocol snapshots, receipt-ordered transcripts, two-pass minutes, and deterministic rulings.') +
+    return page(head('Testnet · Pillar 1', 'Governance Archive', 'Anchored Hive governance packets, single-block protocol snapshots, receipt-ordered transcripts, two-pass minutes, and deterministic rulings.') +
       chipBar + sessionsHtml +
       (onchainGov.length ? section('On-chain Cobalt rule changes & amendments', link('/network', 'Network view →')) + `<ul class="stream">${onchainGov.map((o) => opLine(o)).join('')}</ul>` : '') +
       checkPanel('reported', '{"method":"blocks","params":{"from_height":1,"limit":10}}', 'returns governance blocks and Cobalt amendments directly from a validator'));
@@ -506,7 +506,7 @@
   async function governanceSession(sessionId) {
     const d = await getOptional(`/governance/${encodeURIComponent(sessionId)}`);
     if (!d) {
-      return page(head('Devnet · Governance Session', esc(sessionId), 'This governance session is not indexed yet.', '') +
+      return page(head('Testnet · Governance Session', esc(sessionId), 'This governance session is not indexed yet.', '') +
         `<div class="btns">${link('/governance', '← Governance Archive', 'btn')}</div>`);
     }
     const s = d.session || d;
@@ -518,7 +518,7 @@
     const rulings = s.rulings || (s.ruling ? [s.ruling] : []);
     const carryover = minutes.previous_deliverables_review || packet.previous_deliverables_status || [];
 
-    return page(head(`Devnet · Governance Session #${esc(s.session_number ?? '')}`, esc(s.title || sessionId), esc(packet.summary || minutes.summary || ''),
+    return page(head(`Testnet · Governance Session #${esc(s.session_number ?? '')}`, esc(s.title || sessionId), esc(packet.summary || minutes.summary || ''),
       `<div class="ex-meta">
         <span class="tag ${authorized ? 'lvl' : 'rej'}">${authorized ? 'Pinned authority verified' : 'Unauthorized anchor'}</span>
         <span class="tag ok">${esc(GOV_STATE_LABELS[s.state || minutes.state] || s.state || 'Published')}</span>
@@ -558,7 +558,7 @@
         : '<p class="ex-note">No finalized decisions recorded.</p>') +
       ((minutes.next_deliverables || []).length
         ? `<h3 class="subhead">Next deliverables (auto-carried to next session)</h3><table class="ledger tight"><thead><tr><th>Deliverable</th><th>Owner</th><th>Target date</th></tr></thead><tbody>
-          ${minutes.next_deliverables.map((nd) => `<tr><td><b>${esc(nd.title)}</b><span class="sub2">${esc(nd.description || '')}</span></td><td>${/^pf[0-9a-f]{40}$/.test(nd.owner || '') ? addr(nd.owner) : esc(nd.owner || '–')}</td><td class="mono">${esc(nd.target_date || '–')}</td></tr>`).join('')}</tbody></table>`
+          ${minutes.next_deliverables.map((nd) => `<tr><td><b>${esc(nd.title)}</b><span class="sub2">${esc(nd.description || '')}</span></td><td>${/^pf(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(nd.owner || '') ? addr(nd.owner.toLowerCase()) : esc(nd.owner || '–')}</td><td class="mono">${esc(nd.target_date || '–')}</td></tr>`).join('')}</tbody></table>`
         : '') +
       section('Governance minutes · Pass 2 (Community input — isolated quoted data)') +
       ((minutes.community_input || []).length
@@ -609,7 +609,7 @@
       : issuer
         ? `{"method":"issuer_nfts","params":{"issuer":"${issuer}","collection_id":${collection ? `"${collection}"` : 'null'},"include_burned":${includeBurned},"cursor":${cursor ? `"${cursor}"` : 'null'},"limit":50}}`
         : '{"method":"nft_info","params":{"nft_id":"<96-hex-nft-id>"}}';
-    return page(head('Devnet · Pillar 4', 'NFTs', filterSummary ? `Filtered by ${filterSummary}.${d?.total_count != null ? ` ${num(d.total_count)} total.` : ''}` : 'Native ML-DSA-65 post-quantum NFTs with signed pf.nft.metadata.v1 envelopes and offline-verifiable burn-first provenance.') +
+    return page(head('Testnet · Pillar 4', 'NFTs', filterSummary ? `Filtered by ${filterSummary}.${d?.total_count != null ? ` ${num(d.total_count)} total.` : ''}` : 'Native post-quantum NFTs with signed pf.nft.metadata.v1 envelopes and offline-verifiable burn-first provenance.') +
       `<div class="chips"><a class="chip" href="#/nfts" aria-current="${!includeBurned && !filterSummary}">Live NFTs</a><a class="chip" href="#/nfts?burned=1" aria-current="${includeBurned}">Include burned</a></div>` +
       bodyHtml +
       checkPanel('reported', rpcCall, 'returns paginated NFT definitions directly from a validator'));
@@ -618,7 +618,7 @@
   async function nftDetail(nftId) {
     const d = await getOptional(`/nft/${encodeURIComponent(nftId)}`);
     if (!d) {
-      return page(head('Devnet · NFT', `NFT ${shortHtml(nftId, 14, 10)}`, 'This NFT is not in the explorer index yet.', '') +
+      return page(head('Testnet · NFT', `NFT ${shortHtml(nftId, 14, 10)}`, 'This NFT is not in the explorer index yet.', '') +
         checkPanel('reported', `{"method":"nft_info","params":{"nft_id":"${nftId}"}}`, 'returns the on-chain NFT record directly from a validator') +
         `<div class="btns" style="margin-top:20px">${link('/nfts', '← All NFTs', 'btn')}</div>`);
     }
@@ -631,7 +631,7 @@
     const migrated = C.isMigratedNftSerial ? C.isMigratedNftSerial(n.serial) : false;
     const imgGw = C.safeIpfsGatewayUrl ? C.safeIpfsGatewayUrl(metaDoc.image) : null;
 
-    return page(head(`Devnet · NFT · ${esc(col.collection_id || 'collection')}`, esc(metaDoc.name || `NFT ${short(n.nft_id, 12, 8)}`), esc(metaDoc.description || ''),
+    return page(head(`Testnet · NFT · ${esc(col.collection_id || 'collection')}`, esc(metaDoc.name || `NFT ${short(n.nft_id, 12, 8)}`), esc(metaDoc.description || ''),
       `<div class="ex-meta">
         <span class="tag ${esc(ver.cls)}">${esc(ver.label)}</span>
         <span class="tag ${esc(origBadge.cls)}">${esc(origBadge.label)}</span>
@@ -713,7 +713,7 @@
             <li><b>Safe classical kill-switch:</b> Pure ML-DSA-65 updates, account rotation, PQ links, and revocation keep working even if classical proofs are retired.</li>
           </ul>
         </div>`;
-    return page(head('Devnet · Pillar 6', 'Hive Identities', 'Searchable on-chain identity cards tying Post Fiat L1v2 accounts, Nostr keys, handles, validators, NFTs, and agents together.') +
+    return page(head('Testnet · Pillar 6', 'Hive Identities', 'Searchable on-chain identity cards tying Post Fiat L1v2 accounts, Nostr keys, handles, validators, NFTs, and agents together.') +
       lookupForm + listHtml +
       checkPanel('reported', '{"method":"identity_by_handle","params":{"handle":"goodalexander","namespace":"tasknode.postfiat.org"}}', 'resolves a handle directly from a validator via postfiat-identity-lookup-v1'));
   }
@@ -721,7 +721,7 @@
   async function identityDetail(rawQuery) {
     const q = decodeURIComponent(rawQuery || '').trim();
     const d = await getOptional(`/identity/${encodeURIComponent(q)}`);
-    const isAccount = /^pf[0-9a-f]{40}$/i.test(q);
+    const isAccount = /^pf(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(q);
     const isNostrHex = /^[0-9a-f]{64}$/i.test(q);
     const isHandle = q.includes('@');
     const rpcCall = isAccount
@@ -733,14 +733,14 @@
           : `{"method":"identity_by_link","params":{"link_kind":"validator_node","target":"${q}"}}`;
 
     if (!d || !d.identity) {
-      return page(head('Devnet · Identity Card', esc(q), d?.found === false ? 'No active on-chain identity is bound to this lookup key.' : 'Identity lookup is not indexed yet (activates with L1 Upgrade Train B).',
+      return page(head('Testnet · Identity Card', esc(q), d?.found === false ? 'No active on-chain identity is bound to this lookup key.' : 'Identity lookup is not indexed yet (activates with L1 Upgrade Train B).',
         `<div class="ex-meta">${isAccount ? link(`/account/${q.toLowerCase()}`, 'Open account page →', 'btn sm') : ''}${link('/identities', '← All identities', 'btn sm')}</div>`) +
         (d?.compromised_nostr_pubkey ? '<div class="ex-banner">This Nostr public key is recorded in compromised_nostr_pubkeys and can never be rebound.</div>' : '') +
         checkPanel('reported', rpcCall, 'queries postfiat-identity-lookup-v1 directly from any validator'));
     }
     const id = d.identity;
     const fullHandle = id.handle ? `${id.handle}@${id.registered_namespace || 'tasknode.postfiat.org'}` : id.account;
-    return page(head('Devnet · Pillar 6 · Identity Card', esc(fullHandle), `On-chain ${esc(id.identity_kind || 'human')} identity anchored on ${esc(d.chain_id || 'postfiatl1v2')}.`,
+    return page(head('Testnet · Pillar 6 · Identity Card', esc(fullHandle), `On-chain ${esc(id.identity_kind || 'human')} identity anchored on ${esc(d.chain_id || 'postfiatl1v2')}.`,
       `<div class="ex-meta">${link(`/account/${encodeURIComponent(id.account)}`, 'Open account →', 'btn sm')}${link('/identities', '← Search identities', 'btn sm')}</div>`) +
       renderIdentityCard(id, {
         compromised_nostr_pubkey: d.compromised_nostr_pubkey,
@@ -756,7 +756,7 @@
     const row = (c) => `<tr><td>${link(`/coin/${c.asset_id}`, esc(c.code))}${c.retired ? ' <span class="tag prop">Retired</span>' : ''}${c.halted ? ' <span class="tag rej">Halted</span>' : ''}</td><td class="num">${usd(c.nav_per_unit, c.nav_decimals, 6)}</td><td class="num">${units(c.supply, c.precision, 2)}${c.ledger_supply != null ? `<span class="sub2">${units(c.ledger_supply, c.precision, 2)} on the ledger now</span>` : ''}</td><td class="num">${usd(c.net_assets, c.nav_decimals)}</td><td>${c.checks.length} · last at ${c.last_check_height ? link(`/block/${c.last_check_height}`, num(c.last_check_height)) : '–'}</td><td>${spark(c.checks.map((x) => x.nav_per_unit))}</td></tr>`;
     const listed = d.coins.filter((c) => c.listed), other = d.coins.filter((c) => !c.listed);
     const table = (rows) => `<table class="ledger tight"><thead><tr><th>Coin</th><th>NAV per coin</th><th>Supply at last check</th><th>Reserves</th><th>NAV checks</th><th></th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`;
-    return page(head('Devnet', 'NAVCoins', 'A NAVCoin trades at the value of the reserves behind it. Each NAV check is a reading of those reserves, submitted with a proof and finalized by the validators.') +
+    return page(head('Testnet', 'NAVCoins', 'A NAVCoin trades at the value of the reserves behind it. Each NAV check is a reading of those reserves, submitted with a proof and finalized by the validators.') +
       section('Listed') + table(listed) + (other.length ? section('Earlier and test coins') + table(other) + '<p class="ex-note">Coins registered on the network during development. They are shown because they are on the ledger.</p>' : ''));
   }
 
@@ -764,10 +764,10 @@
   function navRange(c) { const v = c.checks.map((x) => Number(x.nav_per_unit)).filter((x) => x > 0); if (v.length < 2) return ''; const lo = Math.min(...v), hi = Math.max(...v); return `<span class="hint">Lowest to highest across ${v.length} checks: ${(((hi - lo) / lo) * 100).toFixed(3)}%</span>`; }
   async function coin(id) {
     const c = await get(`/coin/${id}`); if (!c) return notFound('No asset with that name or ID.');
-    if (c.plain_asset) return page(head('Devnet · asset', esc(c.code || short(c.asset_id)), esc(c.name || ''), '') + `<div class="kv"><div>Asset ID</div><div>${hashRow(c.asset_id)}</div><div>Issuer</div><div>${addr(c.issuer)}</div><div>Precision</div><div>${esc(c.precision)}</div><div>Holders</div><div>${num(c.detail?.holder_count)}</div></div>` + section('Operations') + `<ul class="stream">${c.ops.map((o) => opLine(o)).join('')}</ul>`);
+    if (c.plain_asset) return page(head('Testnet · asset', esc(c.code || short(c.asset_id)), esc(c.name || ''), '') + `<div class="kv"><div>Asset ID</div><div>${hashRow(c.asset_id)}</div><div>Issuer</div><div>${addr(c.issuer)}</div><div>Precision</div><div>${esc(c.precision)}</div><div>Holders</div><div>${num(c.detail?.holder_count)}</div></div>` + section('Operations') + `<ul class="stream">${c.ops.map((o) => opLine(o)).join('')}</ul>`);
     const age = meta && c.last_check_height ? meta.chain_height - c.last_check_height : null;
     const fresh = age == null || !c.max_snapshot_age_blocks ? '' : age <= c.max_snapshot_age_blocks ? `${num(age)} blocks old, within the limit of ${num(c.max_snapshot_age_blocks)}` : `${num(age)} blocks old, past the limit of ${num(c.max_snapshot_age_blocks)}`;
-    return page(head(`Devnet · NAVCoin${c.retired ? ' · retired' : ''}`, esc(c.code), esc(c.description || c.name || ''),
+    return page(head(`Testnet · NAVCoin${c.retired ? ' · retired' : ''}`, esc(c.code), esc(c.description || c.name || ''),
       `<div class="ex-meta">${c.halted ? '<span class="tag rej">Halted</span>' : ''}${c.verifier_kind ? `<span class="tag demo">${esc(c.verifier_kind)}</span>` : ''}${fresh ? `<span class="label">Last check ${esc(fresh)}</span>` : ''}</div>`) +
       `<div class="stats"><div><div class="v num">${usd(c.nav_per_unit, c.nav_decimals, 6)}</div><div class="k">NAV per coin</div></div><div><div class="v num">${units(c.supply, c.precision, 0).replace(/\.00$/, '')}</div><div class="k">Supply at last check</div></div><div><div class="v num">${usd(c.net_assets, c.nav_decimals, 0).replace(/\.00$/, '')}</div><div class="k">Reserves at last check</div></div><div><div class="v num">${c.checks.length}</div><div class="k">NAV checks</div></div></div>` +
       `<div class="kv compact"><div>Asset ID</div><div>${hashRow(c.asset_id)}</div><div>Issuer</div><div>${addr(c.issuer)}</div></div>` +
@@ -784,7 +784,7 @@
     const names = { asset_orchard_ingress_v2: 'Deposits into the pool', shielded_swap_v1: 'Private swaps', asset_orchard_private_egress_v1: 'Private withdrawals', asset_orchard_private_primary_issue_v1: 'Private NAVCoin creations', asset_orchard_private_primary_redeem_v1: 'Private cash-ins', asset_orchard_egress_v1: 'Withdrawals' };
     return `<section class="ex-night"><div class="wrap">
       <div class="dialrow"><svg class="dial" viewBox="0 0 220 220" role="img" aria-label="${(share * 100).toFixed(1)} percent of blocks are private"><circle class="bg" cx="110" cy="110" r="90"/><circle class="fg" cx="110" cy="110" r="90" stroke-dasharray="${Ccirc.toFixed(1)}" stroke-dashoffset="${(Ccirc * (1 - share)).toFixed(1)}"/><text x="110" y="122" text-anchor="middle">${(share * 100).toFixed(1)}%</text><text class="cap" x="110" y="146" text-anchor="middle">OF BLOCKS</text></svg>
-      <div><span class="label">Devnet · private</span><h1 class="display d-l" style="margin-top:14px">${num(d.shielded_blocks)} of ${num(d.blocks)} blocks are sealed.</h1><p class="sub lede" style="margin-top:18px">A private action proves it is valid without saying what it is. This page shows exactly what the ledger publishes for each one, and names what it keeps sealed.</p>
+      <div><span class="label">Testnet · private</span><h1 class="display d-l" style="margin-top:14px">${num(d.shielded_blocks)} of ${num(d.blocks)} blocks are sealed.</h1><p class="sub lede" style="margin-top:18px">A private action proves it is valid without saying what it is. This page shows exactly what the ledger publishes for each one, and names what it keeps sealed.</p>
       <div class="chips">${d.kinds.map((k) => `<span class="chip" style="color:var(--night-ink);border-color:var(--night-rule)">${esc(names[k.kind] || k.kind)} · ${k.n}</span>`).join('')}</div></div></div>
       ${section('Latest private actions', link('/stream?lens=private', `All ${num(d.kinds.reduce((n, k) => n + k.n, 0))} →`))}
       <div class="sealed-grid">${collapse(d.ops).map((o) => `<div class="sealed"><a class="rowlink" href="#/${o.count > 1 ? 'stream?lens=private' : 'tx/' + esc(o.id)}" aria-label="Open"></a><div class="h">${o.count > 1 ? `Blocks ${num(o.first)}–${num(o.height)} · ${o.count} ${esc((names[o.kind] || o.kind).toLowerCase())}` : `Block ${num(o.height)} · ${esc(names[o.kind] || o.kind)}`} · ${when(o.time)}</div><div class="s">${sent(o)}</div><div class="ps"><div><b>Public</b>${(o.privacy?.public || []).map((x) => `<span>${esc(x)}</span>`).join('')}</div><div><b>Not published</b>${(o.privacy?.sealed || []).map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></div>`).join('')}</div>
@@ -793,7 +793,7 @@
 
   async function journeys(q) {
     const kind = q.get('kind') || ''; const d = await get(`/journeys?kind=${kind}`);
-    return page(head('Devnet', 'Journeys', 'One thing a person did, across every step it took. A deposit is a transaction on Ethereum and three operations here; it reads as one line.') +
+    return page(head('Testnet', 'Journeys', 'One thing a person did, across every step it took. A deposit is a transaction on Ethereum and three operations here; it reads as one line.') +
       `<ul class="key"><li><span class="mark done"><i></i></span>Done on this network</li><li><span class="mark unknown"><i></i></span>On Ethereum, not read by the explorer</li><li><span class="mark pending"><i></i></span>Waiting</li><li><span class="mark rejected"><i></i></span>Refused</li></ul>` +
       `<div class="chips"><a class="chip" href="#/journeys" aria-current="${!kind}">All</a>${Object.entries(JOURNEY).map(([k, v]) => `<a class="chip" href="#/journeys?kind=${k}" aria-current="${kind === k}">${esc(v)}${d.counts[k] ? ' · ' + d.counts[k] : ''}</a>`).join('')}</div>
       <table class="ledger tight"><thead><tr><th>Blocks</th><th>When</th><th>Journey</th><th>What happened</th><th>Steps</th><th>State</th></tr></thead><tbody>
@@ -802,19 +802,19 @@
   }
   async function journeyPage(kind, key) {
     const j = await get(`/journey/${kind}/${key}`); if (!j) return notFound('No journey with that key.');
-    return page(head(`Devnet · journey · ${esc(JOURNEY[kind] || kind)}`, esc(j.headline), `Blocks ${num(j.first_height)} to ${num(j.last_height)}. State: ${esc(j.summary)}.`, '', 'sentence') + journeyPanel(j).replace(/<a href="#\/journey[^>]*>Open journey →<\/a>/, '') +
+    return page(head(`Testnet · journey · ${esc(JOURNEY[kind] || kind)}`, esc(j.headline), `Blocks ${num(j.first_height)} to ${num(j.last_height)}. State: ${esc(j.summary)}.`, '', 'sentence') + journeyPanel(j).replace(/<a href="#\/journey[^>]*>Open journey →<\/a>/, '') +
       section('Operations in this journey') + `<ul class="stream">${j.ops.map((o) => opLine(o)).join('')}</ul><div class="kv" style="margin-top:28px"><div>Journey key</div><div>${hashRow(j.key)}</div></div>`);
   }
 
   async function network() {
     const d = await get('/network');
-    return page(head('Devnet', 'Network', `Six validators take turns proposing. Running build ${esc(d.status.build_git_revision || '–')}.`, `<div class="ex-meta">${link('/governance', 'Open Hive Governance Archive →', 'btn sm')}<a class="btn sm" href="/run-a-validator/">Run a Validator Guide →</a></div>`) +
+    return page(head('Testnet', 'Network', `Six validators take turns proposing. Running build ${esc(d.status.build_git_revision || '–')}.`, `<div class="ex-meta">${link('/governance', 'Open Hive Governance Archive →', 'btn sm')}<a class="btn sm" href="/run-a-validator/">Run a Validator Guide →</a></div>`) +
       section('Validators') + `<table class="ledger tight"><thead><tr><th>Validator</th><th class="r">Blocks proposed</th><th class="r">Votes in the last 300 blocks</th><th class="r">Last proposed</th></tr></thead><tbody>${d.validators.map((v) => `<tr><td>${esc(v.proposer)}${v.low ? ' <span class="tag rej">Fewer votes</span>' : ''}</td><td class="r num">${num(v.proposed)}</td><td class="r num">${num(v.votes_last_300)}</td><td class="r">${link(`/block/${v.last}`, num(v.last))}</td></tr>`).join('')}</tbody></table>` +
       `<p class="ex-note">${d.validators.some((v) => v.low) ? 'A validator marked "fewer votes" has recorded under four fifths of the typical number of votes in the last 300 blocks. Blocks still need five of six.' : 'All six validators have voted at a similar rate over the last 300 blocks.'}</p>` +
       section('Rule changes and governance', link('/governance', 'Hive Governance Archive →')) + `<ul class="stream">${d.governance.map((o) => opLine(o)).join('')}</ul>`);
   }
 
-  const notFound = (msg) => page(head('Explorer', 'Nothing here.', esc(msg || 'That page does not exist.')) + `<div class="btns">${link('/', 'Back to the devnet', 'btn solid')}</div>`);
+  const notFound = (msg) => page(head('Explorer', 'Nothing here.', esc(msg || 'That page does not exist.')) + `<div class="btns">${link('/', 'Back to the testnet', 'btn solid')}</div>`);
 
   // ── router ─────────────────────────────────────────────────────────────────
   const routes = [
