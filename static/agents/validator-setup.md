@@ -531,9 +531,11 @@ The checks above run once. To keep checking after setup, install a small read-on
 - `state`: `server_state` is one of `OK_STATES` (default `full proposing validating`)
 - `validated_ledger_age`: the last validated ledger is at most `MAX_LEDGER_AGE` seconds old (default `60`)
 - `peers`: at least `MIN_PEERS` peers (default `3`)
-- `complete_ledgers`: well formed, and the newest range holds at least `MIN_LEDGERS` ledgers (default `64`)
+- `complete_ledgers`: present and well formed (`A-B` ranges separated by commas; a missing, `null` or `empty` value fails even with `MIN_LEDGERS=0`), and the newest range holds at least `MIN_LEDGERS` ledgers (default `64`; `0` turns off only this minimum)
 
 Exit status: `0` OK, `1` FAIL (a check failed), `2` UNKNOWN (no usable answer: container not running, RPC unreachable, unparsable reply, or an invalid threshold). Any non-zero exit marks the service run as failed, so problems show up in `systemctl --failed` and the journal.
+
+A normal run prints the four `CHECK` lines above, then `RESULT OK` or `RESULT FAIL <n>`. An UNKNOWN run is shorter: one `CHECK rpc UNKNOWN ...` or `CHECK config UNKNOWN ...` line, then `RESULT UNKNOWN (no health checks ran)`. None of the four checks ran, so it says nothing about the node's health. Fix what the `CHECK` line names first.
 
 ```bash
 sudo tee /usr/local/bin/postfiat-healthcheck >/dev/null <<'EOF'
@@ -552,7 +554,7 @@ export OK_STATES MAX_LEDGER_AGE MIN_PEERS MIN_LEDGERS
 if ! out="$(docker exec "$CONTAINER" curl -s -m "$RPC_TIMEOUT" http://localhost:5005/ -X POST \
   -H "Content-Type: application/json" -d '{"method": "server_info", "params": [{}]}')"; then
   echo "CHECK rpc UNKNOWN server_info via docker exec $CONTAINER failed"
-  echo "RESULT UNKNOWN"
+  echo "RESULT UNKNOWN (no health checks ran)"
   exit 2
 fi
 
@@ -562,7 +564,7 @@ import json, os, re, sys
 
 def unknown(msg):
     print("CHECK " + msg)
-    print("RESULT UNKNOWN")
+    print("RESULT UNKNOWN (no health checks ran)")
     sys.exit(2)
 
 
@@ -599,7 +601,8 @@ state = info.get("server_state")
 want = " ".join(ok_states)
 check("state", state in ok_states, f"{state} (want one of: {want})")
 
-age = (info.get("validated_ledger") or {}).get("age")
+vl = info.get("validated_ledger")
+age = vl.get("age") if isinstance(vl, dict) else None
 limit = limits["MAX_LEDGER_AGE"]
 check("validated_ledger_age", whole(age) and age <= limit, f"{age} s (max {limit})")
 
@@ -607,13 +610,15 @@ peers = info.get("peers")
 limit = limits["MIN_PEERS"]
 check("peers", whole(peers) and peers >= limit, f"{peers} (min {limit})")
 
-ledgers = info.get("complete_ledgers", "")
+ledgers = info.get("complete_ledgers")
 limit = limits["MIN_LEDGERS"]
 span = 0
-if re.fullmatch(r"[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*", ledgers):
+well = isinstance(ledgers, str) and re.fullmatch(r"[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*", ledgers)
+if well:
     first, _, last = ledgers.split(",")[-1].partition("-")
     span = int(last or first) - int(first) + 1
-check("complete_ledgers", span >= limit, f"{ledgers} (newest range {span}, min {limit})")
+form = "" if well else ", not well formed"
+check("complete_ledgers", bool(well) and span >= limit, f"{ledgers} (newest range {span}, min {limit}{form})")
 
 print("RESULT OK" if fails == 0 else f"RESULT FAIL {fails}")
 sys.exit(1 if fails else 0)
@@ -662,7 +667,7 @@ systemctl list-timers postfiat-healthcheck.timer --no-pager
 systemctl --failed --no-pager
 ```
 
-Expected on a healthy node: `exit 0`, the newest run in the journal shows every `CHECK` line as `OK` and `RESULT OK`, and `systemctl --failed` lists no `postfiat-healthcheck.service`. `systemctl status postfiat-healthcheck.service` and `journalctl -u postfiat-healthcheck.service --since -1h` show earlier runs.
+`systemctl start` only reports whether the run succeeded; the script's verdict is the `RESULT` line in the journal. Expected on a healthy node: `exit 0`, the newest run in the journal shows every `CHECK` line as `OK` and `RESULT OK`, and `systemctl --failed` lists no `postfiat-healthcheck.service`. `systemctl status postfiat-healthcheck.service` and `journalctl -u postfiat-healthcheck.service --since -1h` show earlier runs.
 
 Alerting hook (optional): the timer only makes failures visible on the host. To be told about them, add `OnFailure=` to the service with a drop-in that starts a unit of your own, for example one that sends a message through your alerting tool:
 
