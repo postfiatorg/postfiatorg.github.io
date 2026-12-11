@@ -582,7 +582,7 @@ ls pre-upgrade-*.txt
 REC=pre-upgrade-YYYYMMDDTHHMMSSZ.txt
 REPO_DIGEST=$(sed -n 's/^repo_digest=//p' "$REC")
 if [ -e docker-compose.override.yml ]; then
-  echo "docker-compose.override.yml exists: not changed, add the image line by hand"
+  echo "docker-compose.override.yml exists: left unchanged, see below"
 elif [ -z "$REPO_DIGEST" ]; then
   echo "no repo_digest in $REC: nothing changed"
 else
@@ -590,13 +590,19 @@ else
   docker compose config | grep 'image:'
   docker compose up -d
 fi
-docker inspect postfiatd --format '{{.Image}}'
-sed -n 's/^image_id=//p' "$REC"
+RUN_ID=$(docker inspect postfiatd --format '{{.Image}}')
+REC_ID=$(sed -n 's/^image_id=//p' "$REC")
+printf 'running:  %s\nrecorded: %s\n' "$RUN_ID" "$REC_ID"
+[ -n "$RUN_ID" ] && [ "$RUN_ID" = "$REC_ID" ] && echo "running the recorded image"
 ```
 
-`docker compose config` must show the `@sha256:` digest from the record, and the last two lines must print the same image ID. Then run the `server_info` check above: `server_state` should return to `full` (or `proposing`) and `build_version` should show the old release.
+`docker compose config` must show the `@sha256:` digest from the record, and the last line must print `running the recorded image` (both IDs nonempty and equal). Then run the `server_info` check above: `server_state` should return to `full` (or `proposing`) and `build_version` should show the old release.
 
-If an override file already exists, it holds your own settings, so the block leaves it and the node unchanged and the last two lines differ. Add `image: <repo_digest from the record>` to the `postfiatd` service in that file by hand, then run `docker compose up -d` and compare the two image IDs again.
+If an override file already exists, it holds your own settings, so the block leaves the file and the node alone. Seeing that file says nothing about which image runs: on a rerun after a successful rollback the two IDs can already match. Check the effective image with `docker compose config | grep 'image:'` and the `running:`/`recorded:` lines (both must be nonempty) before deciding whether to edit. Only if they differ:
+
+1. Save the original file first: `cp docker-compose.override.yml docker-compose.override.yml.before-rollback`. If the `postfiatd` service in it already has an `image:` line, that copy keeps its value.
+2. Set `image: <repo_digest from the record>` for the `postfiatd` service in `docker-compose.override.yml`, replacing an existing `image:` line there rather than adding a second one.
+3. Run `docker compose up -d`, then the last four lines of the block above again.
 
 While the override pins the image, `docker compose pull` leaves the node on the recorded image, the same silent behavior as a pinned version tag. Keep the pin only until the fixed release is announced.
 
@@ -604,17 +610,30 @@ The old image normally stays on the host after an upgrade, so the rollback needs
 
 ### Returning to the Rolling Tag
 
-When the fixed release is announced, record the running image as at the start of this section, so this upgrade can be undone too. Then remove the override this procedure created and upgrade as usual. If you added the `image:` line to your own override file instead, delete only that line rather than the file.
+When the fixed release is announced, record the running image as at the start of this section, so this upgrade can be undone too. Then undo the pin the way it was made.
+
+Only if this procedure created the entire file (the block above wrote it, there was no override before):
 
 ```bash
 cd "$POSTFIATD_DIR"
 rm docker-compose.override.yml
-docker compose config | grep 'image:'
-docker compose pull
-docker compose up -d
 ```
 
-`docker compose config` must show the `-light-latest` image again. Finish with the `server_info` check above.
+If you edited your own override file instead, put back the copy saved before editing: `mv docker-compose.override.yml.before-rollback docker-compose.override.yml`. Do not just delete the pin line: if the service had its own `image:` line before, deleting the pin does not bring that value back.
+
+Then, in both cases, check the effective `postfiatd` image and upgrade only if it is the rolling tag again:
+
+```bash
+cd "$POSTFIATD_DIR"
+IMG=$(docker compose config --format json | python3 -c 'import json, sys; print(json.load(sys.stdin)["services"]["postfiatd"].get("image", ""))' 2>/dev/null)
+echo "postfiatd image: $IMG"
+case "$IMG" in
+  *-light-latest) docker compose pull && docker compose up -d ;;
+  *) echo "not the -light-latest tag: nothing pulled or restarted; fix the override first" ;;
+esac
+```
+
+The image must end in `-light-latest`. Otherwise the block stops before `pull` and `up`. If your own override sets another `image:` on purpose, that is your setting, so decide yourself before upgrading. Finish with the `server_info` check above.
 
 ## Endpoint Visibility and Your Diversity Score
 
