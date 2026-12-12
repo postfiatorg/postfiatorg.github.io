@@ -420,6 +420,8 @@ Keep these files secure and private:
 
 Prefer moving private key/token files off the validator host after configuration.
 
+Section 7 recreates both temporary config copies, so they need no backup. For later troubleshooting, keep track of the newest saved `validator-keys.domain.json`, including when it is stored offline.
+
 ## 8. Publish Domain Attestation
 
 On the domain's website, publish:
