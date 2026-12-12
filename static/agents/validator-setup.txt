@@ -589,14 +589,22 @@ Use the newest key file, not the original one. Every `set_domain` or `create_tok
 
 `set_domain` with the domain the key file already holds prints `The domain name was already set.` and issues no token. In that case the block below runs `validator-keys create_token`, which issues a new token with the next sequence and the same domain. The domain attestation does not change.
 
+Stop and locate the newest key file first. If a token was ever issued from this identity (section 6, or an earlier run of these blocks), start from the newest saved `validator-keys.domain.json`. If it was moved off the host after section 7, copy it back to `$POSTFIATD_DIR/validator-keys.domain.json` before running the block, even when the original `validator-keys.json` is still here. The block stops if `validator-keys.domain.json` is missing. Start from the original `validator-keys.json` only after confirming that no token was ever issued from it, by setting `FIRST_TOKEN_ISSUE=yes` for that run.
+
 Keep a dated backup of the current key file, issue the new token from it, save the updated file as the new `validator-keys.domain.json`, and check that the sequence increased before injecting the token:
 
 ```bash
 cd "$POSTFIATD_DIR"
-KEYS=./validator-keys.domain.json
-[ -f "$KEYS" ] || KEYS=./validator-keys.json
 (
   umask 077
+  KEYS=./validator-keys.domain.json
+  if [ ! -f "$KEYS" ]; then
+    if [ "${FIRST_TOKEN_ISSUE:-}" != yes ]; then
+      echo "validator-keys.domain.json not found: copy the newest saved copy back first (or set FIRST_TOKEN_ISSUE=yes only if no token was ever issued from this identity); nothing changed" >&2
+      exit 1
+    fi
+    KEYS=./validator-keys.json
+  fi
   BACKUP="./validator-keys.backup-$(date -u +%Y%m%dT%H%M%SZ).json"
   cp -p "$KEYS" "$BACKUP"
   chmod 600 "$BACKUP"
@@ -658,7 +666,7 @@ Fix the firewall immediately. Only SSH and TCP `2559` should be publicly reachab
 
 ### The operator already has validator keys
 
-Do not run `validator-keys create_keys`. Use the newest secure key file for this identity: `validator-keys.domain.json` if `set_domain` or `create_token` has ever been run with it, otherwise `validator-keys.json`. Copy it into `/root/.ripple/validator-keys.json` only temporarily, then run `validator-keys set_domain` or `validator-keys create_token` as needed. Afterwards save the updated `/root/.ripple/validator-keys.json` back as `validator-keys.domain.json`: each run that issues a token increments `token_sequence`, and a key file with an older sequence issues manifests the node does not use. Follow the blocks in "`domain` is empty in `validator_info`" above: they keep a dated backup and check that the sequence increased before the token is injected.
+Do not run `validator-keys create_keys`. Use the newest secure key file for this identity: `validator-keys.domain.json` if `set_domain` or `create_token` has ever been run with it (copy it back first if it is stored offline), otherwise `validator-keys.json` after confirming that it has never issued a token. Copy it into `/root/.ripple/validator-keys.json` only temporarily, then run `validator-keys set_domain` or `validator-keys create_token` as needed. Afterwards save the updated `/root/.ripple/validator-keys.json` back as `validator-keys.domain.json`: each run that issues a token increments `token_sequence`, and a key file with an older sequence issues manifests the node does not use. Follow the blocks in "`domain` is empty in `validator_info`" above: they keep a dated backup and check that the sequence increased before the token is injected.
 
 ## Agent Safety Checklist
 
