@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{ partial "ink/head.html" . }}
+{{ with resources.Get "css/extended/governance.css" }}<style>{{ .Content | safeCSS }}</style>{{ end }}
+</head>
+<body>
+{{ partial "ink/mast.html" . }}
+<main id="main">
+  <header class="doc-head">
+    <div class="wrap" style="max-width:var(--max)">
+      <p class="label">Post Fiat · Governance</p>
+      <h1 class="mt-s">{{ .Title }}</h1>
+      {{ with .Params.description }}<p class="sub">{{ . }}</p>{{ end }}
+    </div>
+  </header>
+  <div class="wrap" style="padding:48px 0 120px">
+    {{ with .Content }}<details class="gov-explainer"><summary>How Post Fiat governance works</summary><div class="gov-body prose">{{ . }}</div></details>{{ end }}
+    {{ range .Pages.ByDate.Reverse }}
+    <section class="gov-entry">
+      <p class="gov-date">{{ .Date.Format "2 January 2006" }}{{ with .Params.entry }} · {{ . }}{{ end }}{{ with .Params.operator }} · Submitted by {{ . }}{{ end }}</p>
+      <h2 class="gov-headline"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      {{ with .Params.summary }}<p class="gov-dek">{{ . }}</p>{{ end }}
+      <div class="prose" style="max-width:none">{{ .Content }}</div>
+    </section>
+    {{ end }}
+  </div>
+</main>
+{{ partial "ink/foot.html" . }}
+</body>
+</html>
