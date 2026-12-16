@@ -185,7 +185,16 @@ Expected security posture:
 
 - Public inbound allowed: SSH and TCP `2559`
 - Public inbound blocked: `5005`, `6005`, `6006`, `50051`
-- Local admin RPC still reachable from the server through `http://localhost:5005/`
+- Host RPC on `http://localhost:5005/` answers non-admin methods only. Docker delivers calls from the host through the bridge gateway address, which is not covered by the image's `admin = 127.0.0.1`, so admin methods such as `peers` return `Forbidden`. Run admin methods inside the container:
+
+  ```bash
+  docker exec postfiatd curl -s http://localhost:5005/ -X POST \
+    -H "Content-Type: application/json" \
+    -d '{"method": "peers", "params": [{}]}'
+  ```
+
+- All host-side callers (scripts, monitoring, cron jobs) arrive from that same gateway address, so the node charges them to one shared client entry. Keep host polling at 3 seconds or slower: on a test node with a 1-second host poller, 3,813 of 6,072 host requests (62.80%) carried a load warning; in a later run with the poller at 3 seconds, none of 3,954 did.
+- Scope: this describes the rootful Docker bridge setup of this guide (IPv4 mapping `127.0.0.1:5005:5005`, nothing published on `[::1]`). With host networking (`network_mode: host`) or rootless Docker the node may see a different source address; check from the host with `peers` before relying on either result. Do not add the gateway address to `admin` to make host calls work: every local user and process that can reach `localhost:5005`, not only those allowed to run `docker exec`, would then get admin access.
 
 In non-sudo mode, do not change firewall rules. Record this as an operator action:
 
