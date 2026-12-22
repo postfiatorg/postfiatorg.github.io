@@ -6,14 +6,14 @@
 <body class="paper-page">
 {{ $contentPage := . }}
 {{ with .Params.source_page }}{{ with site.GetPage . }}{{ $contentPage = . }}{{ end }}{{ end }}
-{{ $legacy := eq .Params.paper_kind "legacy" }}
+{{ $current := eq .Params.paper_kind "current" }}
 {{ partial "ink/mast.html" . }}
 <main id="main">
   <header class="doc-head paper-head">
     <div class="wrap">
       <nav class="paper-switch" aria-label="Whitepapers">
-        <a href="/whitepaper/"{{ if not $legacy }} aria-current="page"{{ end }}><span class="label">Current · Sept 2026</span><span>A Buy-Side Internet of Value</span></a>
-        <a href="/whitepaper/legacy-governance/"{{ if $legacy }} aria-current="page"{{ end }}><span class="label">Legacy · May 2026</span><span>Validator-List Publication</span></a>
+        <a href="/whitepaper/"{{ if $current }} aria-current="page"{{ end }}><span>Whitepaper</span></a>
+        <a href="/whitepaper/archive/"{{ if eq .Params.paper_kind "archive" }} aria-current="page"{{ end }}><span>Archive</span></a>
       </nav>
       <div class="paper-tools">
         <button class="copy-btn" id="copyWhitepaperButton" type="button"><span id="copyWhitepaperLabel" data-default-label="Copy as Markdown">Copy as Markdown</span></button>
@@ -24,15 +24,20 @@
   </header>
   <div class="doc-layout">
     <aside class="toc" aria-label="Contents"><details open><summary class="label">Contents</summary>{{ $contentPage.TableOfContents }}</details></aside>
-    <article class="prose paper">
-      {{ partial "ink/paper-notice.html" (dict "page" . "legacy" $legacy "content" $contentPage.Content) }}
+    <article class="prose paper{{ if $current }} current-paper{{ end }}">
+      {{ if eq .Params.paper_kind "legacy" }}
+        <div class="notice"><span class="label">Archived edition</span>For the current design and network status, see the <a href="/whitepaper/">current whitepaper</a>.</div>
+      {{ end }}
+      {{ $body := replace $contentPage.Content "https://postfiat.org/whitepaper/figures/" "/whitepaper/figures/" }}
+      {{ if $current }}{{ $body = replace $body "https://postfiat.org/whitepaper/#" "#" }}{{ end }}
+      {{ $body | safeHTML }}
     </article>
   </div>
 </main>
 {{ partial "ink/foot.html" . }}
 {{ partial "ink/mermaid.html" . }}
 {{ partial "ink/toc-spy.html" . }}
-<script id="whitepaperSource" type="application/json">{{ $contentPage.RawContent | jsonify }}</script>
+<script id="whitepaperSource" type="application/json">{{ $contentPage.RawContent | jsonify | safeJS }}</script>
 <script>
 (() => {
   const b = document.getElementById('copyWhitepaperButton'), l = document.getElementById('copyWhitepaperLabel'), s = document.getElementById('whitepaperSource');

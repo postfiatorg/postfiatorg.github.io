@@ -648,3 +648,38 @@ figure[data-anim].alive video.anim{opacity:1}
 /* Task Node page: install commands wrap instead of running off narrow screens. */
 .tn-body .prose pre { white-space: pre-wrap; word-break: break-all; }
 .tn-body .prose pre code { white-space: inherit; }
+
+/* Whitepaper diagrams and proof references */
+.current-paper > h1:first-child{margin-top:0;text-wrap:balance}
+.current-paper > h1 + p{font-size:1.13em;line-height:1.48}
+.current-paper img[src$=".svg"]{filter:none;width:min(100%,600px);height:auto}
+.current-paper .paper-formula{font-size:1.2em;margin:.8em auto;text-align:center}
+.current-paper table{width:100%;display:table;table-layout:fixed}
+.current-paper td,.current-paper th{overflow-wrap:anywhere;min-width:0}
+@media(min-width:721px){
+.current-paper table :is(td,th):first-child{width:22%}
+.current-paper table :is(td,th):nth-child(3):last-child{width:34%}
+}
+.current-paper > h1 + p + p{padding:12px 0;border-block:1px solid var(--rule);font-size:.92em;line-height:1.52}
+.current-paper td code{padding:0;background:none;border:0;color:inherit}
+@media(max-width:720px){
+  .current-paper table,.current-paper tbody,.current-paper tr,.current-paper table td:nth-child(n){display:block;width:100%}
+  .current-paper table thead{position:absolute;clip-path:inset(50%)}
+  .current-paper tr{border-top:1px solid var(--rule);padding:12px 0}
+  .current-paper table td{border:0;padding:4px 0;font-size:16px}
+  .current-paper td:first-child{font-weight:600}
+  .current-paper td:nth-child(3):last-child{color:var(--ink-2);font-style:italic}
+}
+/* Keep the paper and its technical annex distinct within the same article. */
+.current-paper > hr:has(+ #annex){margin:3em 0 0;border:0;border-top:3px double var(--ink)}
+.current-paper > #annex{border:0;padding:1em 0;margin:0;color:var(--teal-ink);font-size:2em}
+.current-paper > #annex ~ h3{border-top:1px solid var(--rule);padding-top:1em;font-size:1.35em}
+.current-paper #annex + h3{margin-top:0}
+.current-paper :is(h2,h3,h4){scroll-margin-top:126px}
+.current-paper #what-runs-today{color:var(--teal-ink)}
+@media(max-width:720px){
+  .current-paper > h1 + p + p{font-size:16px}
+  .current-paper > h1:first-child{font-size:clamp(32px,9.2vw,42px)}
+  .current-paper table:has(a[href*="eip-4626"]) td:nth-child(2)::before{content:"Application · ";font-weight:600}
+  .current-paper table:has(a[href*="eip-4626"]) td:nth-child(3)::before{content:"Ledger · ";font-weight:600}
+}
