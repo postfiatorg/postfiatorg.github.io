@@ -67,7 +67,12 @@
     if (frac.length < 2) frac = (frac + '00').slice(0, 2);
     return `${neg ? '−' : ''}${(a / base).toLocaleString('en-US')}.${frac}`;
   };
-  const fixed = (atoms, precision = 6) => { const a = BigInt(Math.trunc(Number(atoms || 0))); const base = 10n ** BigInt(precision); return `${(a / base).toLocaleString('en-US')}.${(a % base).toString().padStart(precision, '0')}`; };
+  const integer = v => typeof v === 'bigint' || Number.isSafeInteger(v) || (typeof v === 'string' && /^-?\d+$/.test(v));
+  const fixed = (atoms, precision = 6) => {
+    if (!integer(atoms) || !Number.isInteger(precision) || precision < 0 || precision > 255) return 'Not available';
+    const n = BigInt(atoms), a = n < 0n ? -n : n, base = 10n ** BigInt(precision);
+    return (n < 0n ? '−' : '') + (a / base).toLocaleString('en-US') + (precision ? '.' + (a % base).toString().padStart(precision, '0') : '');
+  };
   const usd = (atoms, d = 6, max = 2) => (atoms == null ? '–' : `$${units(atoms, d, max)}`);
   const ago = (t) => { if (!t) return ''; const s = Math.max(0, Date.now() / 1000 - t); if (s < 90) return `${Math.round(s)} sec ago`; if (s < 5400) return `${Math.round(s / 60)} min ago`; if (s < 129600) return `${Math.round(s / 3600)} hours ago`; if (s < 86400 * 45) return `${Math.round(s / 86400)} days ago`; return new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
   const when = (t) => (t ? `<time datetime="${new Date(t * 1000).toISOString()}" title="${utc(t)}">${ago(t)}</time>` : '');
@@ -95,6 +100,7 @@
     const body = await res.json().catch(() => ({}));
     if (body.meta) { meta = body.meta; pulse(true); }
     if (res.status === 404) return null;
+    if (body.error === 'explorer_busy') throw new Error('Explorer busy. Try again shortly.');
     if (!res.ok || !body.ok) throw new Error('The explorer service did not answer.');
     return body.data;
   }
@@ -331,8 +337,24 @@
   }
   const ethNote = (steps) => { const open = steps.filter((s) => s.state === 'unknown'); if (!open.length) return ''; return open.some((s) => !s.note || /not read by this build/.test(s.note)) ? 'This build does not read Ethereum. Ethereum steps show "not checked", and any hash shown is the one the network recorded, not a confirmation.' : open.map((s) => esc(s.note)).join(' '); };
 
-  async function tx(id) {
-    const d = await get(`/tx/${id}`); if (!d) return notFound('No operation with that ID.');
+  async function fastPayOrder(hash) {
+    const id = hash.toLowerCase();
+    const order = await get(`/fastpay/${id}`);
+    // Older links infer the lane from digest length. Consensus IDs can also be 96 hex.
+    if (!order) return tx(id, { missing: 'No confirmed FastPay order or indexed transaction with that hash.' });
+    const time = order.block_time_ms ? utc(order.block_time_ms / 1000) : 'Unavailable in the block header';
+    const status = order.status === 'confirmed' ? '<span class="tag ok">Confirmed</span>' : '<span class="tag prop">Unknown</span>';
+    return page(head('Testnet · FastPay', 'FastPay order', '',
+      `<div class="ex-meta">${status}<span class="label">${link(`/block/${order.height}`, 'Block ' + num(order.height), 'lk')}</span></div>
+       <dl class="facts"><div><dt>Order hash</dt><dd>${hashRow(id)}</dd></div><div><dt>Confirmation time</dt><dd>${esc(time)}</dd></div></dl>`) +
+      section('Payments') + `<div class="kv">${order.outputs.map((o) =>
+        `<div>Amount</div><div class="num">${o.asset && Number.isInteger(o.precision) ? fixed(o.amount, o.precision) + ' ' + esc(o.asset) : esc(o.amount) + ' atoms · unknown asset'}</div>
+         <div>${o.self_transfer ? 'Self-transfer' : 'Recipient'}</div><div>${addr(o.recipient)}</div>`).join('')}</div>` +
+      checkPanel('reported', `{"method":"tx","params":{"tx_id":"${id}"}}`, 'returns the confirmed order outputs and the block header'));
+  }
+
+  async function tx(id, { missing = 'No operation with that ID.' } = {}) {
+    const d = await get(`/tx/${id}`); if (!d) return notFound(missing);
     const o = d.op, b = d.block, raw = o.raw?.unsigned || o.raw || {};
     const precs = o.asset_precision || await coinPrecisions();
     const prec = (k) => { const base = k.replace(/(_?amount)?(_atoms)?$/, ''); const id = raw[base ? `${base}_asset_id` : 'asset_id'] || raw.asset_id || (o.assets?.length === 1 ? o.assets[0] : null); return precs[id] ?? 6; };
@@ -387,12 +409,14 @@
     const identity = d.identity || idRes?.identity || null;
     const acctNfts = d.nfts || nftsRes?.nfts || [];
     return page(head(`Testnet · account${d.label ? ' · ' + esc(d.label) : ''}`, `<span class="mono" style="font-size:.46em;letter-spacing:0">${esc(a)}</span>${copyBtn(a)}`,
-      d.op_count ? `${num(d.op_count)} operation${d.op_count === 1 ? '' : 's'} since block ${num(d.first_height)}.` : 'No operations name this address yet.', '') +
+      d.op_count ? `${num(d.op_count)} operation${d.op_count === 1 ? '' : 's'} since block ${num(d.first_height)}.` : 'No indexed operations for this address yet.', '') +
       (identity ? section('On-chain Identity', link(`/identity/${encodeURIComponent(identity.handle ? `${identity.handle}@${identity.registered_namespace || 'tasknode.postfiat.org'}` : a)}`, 'Open Identity Card →')) + renderIdentityCard(identity, { linkToCard: false, compromised_nostr_pubkey: idRes?.compromised_nostr_pubkey, registrar_history: idRes?.registrar_history }) : '') +
       section('Balances') + (live.error ? `<p class="ex-note">${esc(live.error)}.</p>` : `<table class="ledger tight"><thead><tr><th>Asset</th><th class="r">Balance</th></tr></thead><tbody>
-        <tr><td>PFT <span class="tag lvl">Network token</span></td><td class="r num">${fixed(live.balance, 6)}</td></tr>
-        ${main.map(lineRow).join('')}${pf.length > 1 ? `<tr class="total"><td>PFUSDC across ${pf.length} bridge series</td><td class="r num">${fixed(pf.reduce((n, l) => n + Number(l.balance), 0), 6)}</td></tr>` : ''}
-        </tbody></table>${other.length ? `<h3 class="subhead">Unlisted assets</h3><p class="ex-note warn">These are not listed NAVCoins or bridge PFUSDC. An unlisted asset can carry the same name as a listed one. Check the asset ID before trusting a name.</p><table class="ledger tight dim"><tbody>${other.map(lineRow).join('')}</tbody></table>` : ''}<p class="ex-note">Read from the validators at block ${num(live.read_at_height)}. Sequence ${num(live.sequence)}.${empty ? ` ${empty} line${empty === 1 ? '' : 's'} with a zero balance ${empty === 1 ? 'is' : 'are'} not shown.` : ''}</p>`) +
+        <tr><td>Main PFT <span class="tag lvl">Network token</span></td><td class="r num">${fixed(live.main_balance ?? live.balance)}</td></tr>
+        <tr><td>FastPay PFT</td><td class="r num">${fixed(live.fastpay_balance)}</td></tr>
+        <tr class="total"><td>Total PFT</td><td class="r num">${fixed(live.total_balance)}</td></tr>
+        ${main.map(lineRow).join('')}${pf.length > 1 ? `<tr class="total"><td>PFUSDC across ${pf.length} bridge series</td><td class="r num">${fixed(pf.every(l => integer(l.balance) && (l.precision ?? 6) === 6) ? pf.reduce((n, l) => n + BigInt(l.balance), 0n) : null)}</td></tr>` : ''}
+        </tbody></table>${other.length ? `<h3 class="subhead">Unlisted assets</h3><p class="ex-note warn">These are not listed NAVCoins or bridge PFUSDC. An unlisted asset can carry the same name as a listed one. Check the asset ID before trusting a name.</p><table class="ledger tight dim"><tbody>${other.map(lineRow).join('')}</tbody></table>` : ''}<p class="ex-note">Last observed chain tip was block ${num(live.read_at_height)}. Sequence ${num(live.sequence)}.${empty ? ` ${empty} line${empty === 1 ? '' : 's'} with a zero balance ${empty === 1 ? 'is' : 'are'} not shown.` : ''}</p>`) +
       (acctNfts.length ? section('NFTs held', link(`/nfts?owner=${encodeURIComponent(a)}`, `All${nftsRes?.total_count ? ' ' + num(nftsRes.total_count) : ''} →`)) + `<div class="nftgrid">${acctNfts.slice(0, 8).map(renderNftTile).join('')}</div>` : '') +
       section('Operations') + `<ul class="stream">${d.ops.map((o) => opLine(o)).join('') || '<li class="ex-empty">None.</li>'}</ul>`);
   }
@@ -822,6 +846,7 @@
     [/^\/stream$/, streamPage],
     [/^\/blocks$/, blocks],
     [/^\/block\/(\d+)$/, block],
+    [/^\/fastpay\/([0-9a-f]{96})$/i, fastPayOrder],
     [/^\/tx\/([^/]+)$/, tx],
     [/^\/account\/([^/]+)$/, accountPage],
     [/^\/messages$/, messagesPage],
@@ -870,9 +895,9 @@
       if (mine !== seq) return;
       const y = scrollY; root.innerHTML = html; if (soft) scrollTo(0, y); else scrollTo(0, 0);
       document.title = `${(root.querySelector('h1')?.textContent || 'Explorer').trim().slice(0, 70)} · Post Fiat Explorer`;
-    } catch {
+    } catch (err) {
       pulse(false);
-      if (!soft) root.innerHTML = page(head('Explorer', 'The explorer service is not answering.', 'The page will try again on its own. Nothing is wrong with the network because of this.'));
+      if (!soft) root.innerHTML = page(head('Explorer', err.message?.startsWith('Explorer busy') ? err.message : 'The explorer service is not answering.', 'The page will try again on its own. Nothing is wrong with the network because of this.'));
     }
     clearTimeout(timer);
     const live = path === '/';
@@ -919,13 +944,13 @@
     e.preventDefault(); const input = e.target.querySelector('input'); const q = input.value.trim(); if (!q) return;
     const direct = C.resolveDirectSearchRoute ? C.resolveDirectSearchRoute(q) : null;
     try {
-      const r = await getOptional(`/search?q=${encodeURIComponent(q)}`);
+      const r = await get(`/search?q=${encodeURIComponent(q)}`);
       if (r?.route) { location.hash = '#' + r.route; input.value = ''; }
       else if (direct) { location.hash = '#' + direct; input.value = ''; }
       else { input.value = ''; input.placeholder = 'Nothing on the network matches that'; }
-    } catch {
+    } catch (err) {
       if (direct) { location.hash = '#' + direct; input.value = ''; }
-      else pulse(false);
+      else { input.value = ''; input.placeholder = err.message?.startsWith('Explorer busy') ? err.message : 'Search unavailable. Try again shortly.'; }
     }
   });
   render(false);
