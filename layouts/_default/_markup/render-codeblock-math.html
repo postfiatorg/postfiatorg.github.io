@@ -1,0 +1,5 @@
+{{- /* The source keeps integer formulas readable as plain Markdown. */ -}}
+{{- range split (trim .Inner "\n") "\n" -}}
+  {{- $tex := replace . "⌊" "\\lfloor " | replaceRE "⌋" "\\rfloor " | replaceRE "⌈" "\\lceil " | replaceRE "⌉" "\\rceil " | replaceRE "×" "\\times " | replaceRE "≤" "\\le " | replaceRE "−" "-" -}}
+  <div class="paper-formula">{{ transform.ToMath $tex (dict "displayMode" true "output" "mathml") }}</div>
+{{- end -}}

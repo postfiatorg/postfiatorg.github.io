@@ -189,7 +189,7 @@ def build(l1_dir: Path, out_dir: Path, site_url: str, skip_evidence_index: bool 
             "INHERIT: mkdocs.yml",
             "site_name: Post Fiat L1 Docs",
             f"site_url: {site_url}",
-            "hooks: [evidence_links.py]",
+            "hooks: [evidence_links.py, docs_site/whitepaper.py]",
             "theme:",
             f"  custom_dir: {overrides_dst.name}",
             "extra_css:",
