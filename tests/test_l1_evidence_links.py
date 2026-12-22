@@ -54,8 +54,8 @@ Qualification check — 2026-09-02
             self.assertEqual(links.destination("../audit.md?view=1&plain=0#explicit%2Did"),
                              base + "?view=1&plain=1#L3")
             self.assertEqual(links.destination("../audit.md"), base)
-            with self.assertRaisesRegex(ValueError, "unknown source heading"):
-                links.destination("../audit.md#misspelled")
+            # A renamed heading still links to the file and never stops the build.
+            self.assertEqual(links.destination("../audit.md#misspelled"), base)
             links.files.get_file_from_path.return_value = Mock()
             links.files.get_file_from_path.return_value.inclusion.is_included.return_value = True
             self.assertEqual(links.destination("../audit.md#explicit-id"), "../audit.md#explicit-id")

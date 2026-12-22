@@ -3,6 +3,7 @@ import os
 import posixpath
 import re
 import subprocess
+import sys
 from pathlib import PurePosixPath
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
 
@@ -81,7 +82,9 @@ class EvidenceLinks(Extension):
         if kind == "blob" and target.suffix.lower() == ".md" and fragment:
             line = self.heading_lines(target).get(unquote(fragment))
             if line is None:
-                raise ValueError(f"{self.page.file.src_uri}: unknown source heading {target}#{fragment}")
+                # One renamed heading must not stop the whole site from publishing. Link to the file.
+                print(f"::warning::{self.page.file.src_uri}: unknown source heading {target}#{fragment}", file=sys.stderr)
+                return urlunsplit(("https", "github.com", path, query, ""))
             params = [(key, value) for key, value in parse_qsl(query, keep_blank_values=True) if key != "plain"]
             query = urlencode([*params, ("plain", "1")])
             fragment = f"L{line}"
