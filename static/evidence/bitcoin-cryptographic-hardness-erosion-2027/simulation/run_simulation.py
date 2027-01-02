@@ -682,7 +682,74 @@ def main() -> None:
             "jumps_and_covert": _shap(2),
         }
 
-    print("Running within-vendor hindcast, HASH160 check, fast/slow platform sweep, and independent Structural Model B...")
+    print("Running within-vendor hindcast, HASH160 checks, 8-10% Polymarket inversions, fast/slow platform sweep, and undisclosed AI-classical ECC stress scenarios...")
+    sec_per_yr = 365.25 * 86400.0
+    hash160_checks = {
+        "grover_preimage_years_at_1M_crqc_1e7hz": ((math.pi / 4.0) * (2.0 ** 80) / (1e3 * 1e7)) / sec_per_yr,
+        "cns_collision_years_1_crqc_1e7hz": ((2.0 ** 64) / 1e7) / sec_per_yr,
+        "cns_collision_years_1M_crqc_1e7hz_M35": ((2.0 ** 64) / ((1e6 ** 0.6) * 1e7)) / sec_per_yr,
+        "cns_collision_years_1M_crqc_10hz_M35": ((2.0 ** 64) / ((1e6 ** 0.6) * 10.0)) / sec_per_yr,
+    }
+
+    polymarket_target_sweep = {}
+    for tgt_label, tgt_p in [("8pct", 0.08), ("10pct", 0.10), ("15pct", 0.15)]:
+        r_q1 = find_threshold_15pct(
+            lambda n0: replace(
+                base_cfg, seed=20270301, n_paths=6000,
+                q_phys_init_median=n0, q_phys_init_sigma=0.50,
+                q_stall_prob=0.0, q_jump_annual_hazard=0.0, q_covert_headstart_prob=0.0,
+                q_integration_lag_mean=0.0, q_integration_lag_halfwidth=0.0,
+            ),
+            metric_key="ecdlp_quantum_static",
+            lo=2000.0, hi=800000.0, target=tgt_p, increasing=True, iters=14,
+        )
+        r_q2 = find_threshold_15pct(
+            lambda n0: replace(
+                base_cfg, seed=20270302, n_paths=6000,
+                q_phys_init_median=n0, q_phys_init_sigma=0.50,
+                q_err_init_median=1.0e-3, q_doubling_years_median=1.0,
+                q_qldpc_start_year=2027.0, q_qldpc_annual_hazard=4.0,
+                q_stall_prob=0.0, q_jump_annual_hazard=0.0, q_covert_headstart_prob=0.0,
+                q_integration_lag_mean=0.0, q_integration_lag_halfwidth=0.0,
+            ),
+            metric_key="ecdlp_quantum_static",
+            lo=500.0, hi=300000.0, target=tgt_p, increasing=True, iters=14,
+        )
+        polymarket_target_sweep[tgt_label] = {
+            "target_prob": tgt_p,
+            "Q1_prior_median_N0_sigma050": r_q1["threshold_param"],
+            "Q2_prior_median_N0_sigma050": r_q2["threshold_param"],
+        }
+
+    # Undisclosed Frontier-AI Classical ECC Stress Scenarios (Dec 2-30, 2026 disclosures)
+    # Analytical Gamma(shape=2, mean=tau_yr) maturation time combined with baseline quantum static-key CDF
+    q_static_cdf = base_res["cdfs_end_of_year"]["ecdlp_quantum_static"]
+    undisclosed_ai_classical_stress = {}
+    for label, p_tr, mean_yr in [
+        ("jeffreys_0of4_10pct_3.5yr", 0.5 / 5.0, 3.5),
+        ("laplace_0of4_16.7pct_3.0yr", 1.0 / 6.0, 3.0),
+        ("nist_uplift_30pct_2.5yr", 0.30, 2.5),
+        ("low_transfer_5pct_4yr", 0.05, 4.0),
+        ("moderate_transfer_20pct_3yr", 0.20, 3.0),
+        ("high_transfer_50pct_2.5yr", 0.50, 2.5),
+    ]:
+        theta = mean_yr / 2.0
+        by_yr = {}
+        for yr in (2027, 2030, 2035, 2040, 2045):
+            t = (yr + 1.0) - 2027.0
+            f_cl = p_tr * (1.0 - (1.0 + t / theta) * math.exp(-t / theta))
+            p_q = q_static_cdf[yr]
+            by_yr[str(yr)] = {
+                "classical_ai_prob": f_cl,
+                "quantum_ref_prob": p_q,
+                "combined_total_prob": 1.0 - (1.0 - p_q) * (1.0 - f_cl),
+            }
+        undisclosed_ai_classical_stress[label] = {
+            "p_transfer": p_tr,
+            "gamma2_mean_years": mean_yr,
+            "by_year": by_yr,
+        }
+
     td_g = (2023.1 - 2021.5) / math.log2(49.0 / 21.0)
     td_q = (2024.4 - 2023.4) / math.log2(56.0 / 32.0)
     hindcast = {
@@ -715,7 +782,9 @@ def main() -> None:
                 "relative_error": (56.0 * (2.0 ** ((2026.8 - 2024.4) / td_q)) - 137.0) / 137.0,
             },
         ],
-        "hash160_grover_years_at_1M_crqc": ((math.pi / 4.0) * (2.0 ** 80) / (1e3 * 1e7)) / (365.25 * 86400.0),
+        "hash160_checks": hash160_checks,
+        "polymarket_target_sweep_sigma050": polymarket_target_sweep,
+        "undisclosed_ai_classical_ecc_stress": undisclosed_ai_classical_stress,
         "shor_toffoli_2017_2020_slope_per_yr": math.log(3.0e9 / 1.26e11) / 3.0,
         "shor_unbounded_2026_pred_toffolis": 3.0e9 * math.exp((math.log(3.0e9 / 1.26e11) / 3.0) * 6.25),
     }
