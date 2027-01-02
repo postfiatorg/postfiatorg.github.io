@@ -1,0 +1,182 @@
+{
+  "metadata": {
+    "as_of_date": "2027-01-02",
+    "scope": "Primary-source empirical dataset for first-principles computational hardness erosion modeling of secp256k1 ECDLP and SHA-256",
+    "no_prediction_market_priors": true
+  },
+  "citations": [
+    {
+      "id": "shoup1997",
+      "authors": "Victor Shoup",
+      "year": 1997,
+      "title": "Lower Bounds for Discrete Logarithms and Related Problems",
+      "venue_or_id": "EUROCRYPT 1997, LNCS 1233",
+      "epistemic_status": "PEER-REVIEWED",
+      "key_quantitative_claim": "Generic group ECDLP lower bound Omega(sqrt(q)) = Omega(2^128) for 256-bit prime-order curves."
+    },
+    {
+      "id": "glv2001",
+      "authors": "Robert P. Gallant, Robert J. Lambert, Scott A. Vanstone",
+      "year": 2001,
+      "title": "Faster Point Multiplication on Elliptic Curves with Efficient Endomorphisms",
+      "venue_or_id": "CRYPTO 2001, LNCS 2139",
+      "epistemic_status": "PEER-REVIEWED",
+      "key_quantitative_claim": "Degree-3 endomorphism + negation on secp256k1 yields sqrt(6) speedup on Pollard rho (~2^126.7 group ops)."
+    },
+    {
+      "id": "mendel2011",
+      "authors": "Florian Mendel, Tomislav Nad, Martin Schlaffer",
+      "year": 2011,
+      "title": "Finding SHA-2 Characteristics: Searching through a Minefield of Contradictions",
+      "venue_or_id": "ASIACRYPT 2011",
+      "epistemic_status": "PEER-REVIEWED",
+      "key_quantitative_claim": "Practical 27-step standard-IV SHA-256 collision; 32-step SFS collision."
+    },
+    {
+      "id": "mendel2013",
+      "authors": "Florian Mendel, Tomislav Nad, Martin Schlaffer",
+      "year": 2013,
+      "title": "Improving Local Collisions: New Attacks on Reduced SHA-256",
+      "venue_or_id": "EUROCRYPT 2013",
+      "epistemic_status": "PEER-REVIEWED",
+      "key_quantitative_claim": "28-step practical / 31-step theoretical standard-IV SHA-256 collision; 38-step practical SFS collision."
+    },
+    {
+      "id": "li2024",
+      "authors": "Ji Li, Fukang Liu, Gaoli Wang",
+      "year": 2024,
+      "title": "New Records in Collision Attacks on SHA-2",
+      "venue_or_id": "EUROCRYPT 2024 / IACR ePrint 2024/349",
+      "epistemic_status": "PEER-REVIEWED",
+      "key_quantitative_claim": "31-step standard-IV SHA-256 collision refinement; 39-step SFS collision record."
+    },
+    {
+      "id": "goldzweig2026",
+      "authors": "Omer Goldzweig",
+      "year": 2026,
+      "date": "2026-11",
+      "title": "A Collision for 38-Step SHA-256",
+      "venue_or_id": "IACR ePrint 2026/2913",
+      "epistemic_status": "OPEN-VERIFIED",
+      "key_quantitative_claim": "First concrete practical collision for 38 of 64 steps of SHA-256 using the standard NIST IV (AI-assisted search)."
+    },
+    {
+      "id": "benisek2026",
+      "authors": "Jeremy Benisek and HashSmash Research Collective",
+      "year": 2026,
+      "date": "2026-12-21",
+      "title": "A Semi-Free-Start Collision for 42-Round SHA-256",
+      "venue_or_id": "arXiv:2612.35824",
+      "repo": "https://github.com/Layr-Labs/hash-smash-pareto; https://github.com/Jbenisek/hash-cyberaxe-toolkit-source",
+      "epistemic_status": "OPEN-VERIFIED",
+      "key_quantitative_claim": "Practical 42-round SFS collision found in minutes on a single consumer GPU (subsequent community push to 45 SFS)."
+    },
+    {
+      "id": "zhang2026",
+      "authors": "Kaiyi Zhang",
+      "year": 2026,
+      "date": "2026-12",
+      "title": "Elliptic Curve Discrete Logarithms in L[1/2] Time",
+      "venue_or_id": "Preprint (Hexagon / GitHub)",
+      "repo": "https://github.com/kzoacn/math",
+      "epistemic_status": "PREPRINT-UNVERIFIED",
+      "key_quantitative_claim": "Primarily AI-generated deterministic classical L_q[1/2, sqrt(12)] ECDLP proposal via elliptic nets, theta functions, and lattice Gaussian sums; ~2^151 concrete cost on 256-bit curves; partial Lean 4 artifacts; unverified by complete human review."
+    },
+    {
+      "id": "kiltz2026",
+      "authors": "Eike Kiltz",
+      "year": 2026,
+      "date": "2026-12",
+      "title": "Elliptic Curve Discrete Logarithms in L[1/2, 2] Time",
+      "venue_or_id": "Preprint (Hexagon)",
+      "epistemic_status": "PREPRINT-UNVERIFIED",
+      "key_quantitative_claim": "Constant-factor tightening of Zhang's L[1/2] framework from c=sqrt(12)~3.464 to c=2.0; asymptotic core ~2^87.5 at 256 bits before polynomial/galactic overheads."
+    },
+    {
+      "id": "roetteler2017",
+      "authors": "Martin Roetteler, Michael Naehrig, Krysta M. Svore, Kristin Lauter",
+      "year": 2017,
+      "title": "Quantum Resource Estimates for Computing Elliptic Curve Discrete Logarithms",
+      "venue_or_id": "ASIACRYPT 2017 / arXiv:1706.06752",
+      "epistemic_status": "PEER-REVIEWED",
+      "key_quantitative_claim": "256-bit ECDLP Shor circuit in <=2,330 logical qubits and ~1.26e11 Toffoli gates."
+    },
+    {
+      "id": "haner2020",
+      "authors": "Thomas Haner, Samuel Jaques, Michael Naehrig, Martin Roetteler, Mathias Soeken",
+      "year": 2020,
+      "title": "Improved Quantum Circuits for Elliptic Curve Discrete Logarithms",
+      "venue_or_id": "PQCrypto 2020",
+      "epistemic_status": "PEER-REVIEWED",
+      "key_quantitative_claim": "Windowed quantum arithmetic lowering 256-bit ECDLP to ~2,124 logical qubits and ~3.0e9 Toffoli gates."
+    },
+    {
+      "id": "litinski2023",
+      "authors": "Daniel Litinski",
+      "year": 2023,
+      "title": "How to compute a 256-bit elliptic curve private key with only 50 million Toffoli gates",
+      "venue_or_id": "arXiv:2306.08585",
+      "epistemic_status": "PREPRINT-OPEN",
+      "key_quantitative_claim": "Amortized 5.0e7 Toffoli gates per 256-bit ECC key; ~6.9M physical qubits baseline or ~10 min on active-volume photonic architecture."
+    },
+    {
+      "id": "google2026",
+      "authors": "Google Quantum AI, Stanford University, Ethereum Foundation",
+      "year": 2026,
+      "date": "2026-03-31",
+      "title": "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations",
+      "venue_or_id": "arXiv:2603.28846 / PRX Quantum (2026-03-31)",
+      "epistemic_status": "ZK-VERIFIED",
+      "key_quantitative_claim": "<=1,200 logical qubits (<=90M Toffolis) or <=1,450 logical qubits (<=70M Toffolis), <500,000 physical qubits at p=1e-3 surface code, 9-23 min fast-clock runtime; verified via SP1/Groth16 ZK proof."
+    },
+    {
+      "id": "ecdsafail2026",
+      "authors": "Jieyi Long et al. (Open Autoresearch / ECDSA.Fail)",
+      "year": 2026,
+      "date": "2026-09",
+      "title": "ECDSA.Fail: Open Autoresearch for Optimizing Elliptic-Curve Point Addition in Shor's Algorithm",
+      "venue_or_id": "arXiv:2609.09582 (data cutoff 2026-07-26)",
+      "epistemic_status": "OPEN-VERIFIED",
+      "key_quantitative_claim": "86.1% reduction in reversible secp256k1 point-addition spacetime score S=Q*T from 10.75B to 1.496B (1,151 logical qubits, 1,299,453 avg Toffolis; later 1.259B and 813-qubit low-width variant)."
+    },
+    {
+      "id": "cns2017",
+      "authors": "Andre Chailloux, Maria Naya-Plasencia, Andre Schrottenloher",
+      "year": 2017,
+      "title": "An Efficient Quantum Collision Search Algorithm and Implications on Symmetric Cryptography",
+      "venue_or_id": "ASIACRYPT 2017",
+      "epistemic_status": "PEER-REVIEWED",
+      "key_quantitative_claim": "Without QRAM, quantum collision search on 256-bit hash requires O(2^(2n/5)) = O(2^102.4) time; Grover preimage remains depth-limited O(2^128)."
+    },
+    {
+      "id": "pntplus2026",
+      "authors": "Terence Tao, Alex Kontorovich, Mathlib Contributors, Math Inc. (Gauss)",
+      "year": 2026,
+      "title": "PrimeNumberTheoremAnd (PNT+) and Mathlib 4 Analytic Number Theory Upstreaming",
+      "venue_or_id": "GitHub / Mathlib 4",
+      "epistemic_status": "FORMALLY-CHECKED",
+      "key_quantitative_claim": "Machine-checked Lean 4 formalization of the Prime Number Theorem and zeta/L-function non-vanishing on Re(s)>=1, illustrating rapid AI-assisted formal verification velocity."
+    }
+  ],
+  "sha256_series": [
+    {"year": 2008.5, "standard_iv_practical": 24, "standard_iv_theoretical": 24, "sfs_practical": 27, "citation_id": "mendel2011"},
+    {"year": 2011.9, "standard_iv_practical": 27, "standard_iv_theoretical": 27, "sfs_practical": 32, "citation_id": "mendel2011"},
+    {"year": 2013.4, "standard_iv_practical": 28, "standard_iv_theoretical": 31, "sfs_practical": 38, "citation_id": "mendel2013"},
+    {"year": 2024.4, "standard_iv_practical": 31, "standard_iv_theoretical": 31, "sfs_practical": 39, "citation_id": "li2024"},
+    {"year": 2026.87, "standard_iv_practical": 38, "standard_iv_theoretical": 38, "sfs_practical": 39, "citation_id": "goldzweig2026"},
+    {"year": 2026.97, "standard_iv_practical": 38, "standard_iv_theoretical": 38, "sfs_practical": 42, "citation_id": "benisek2026"}
+  ],
+  "quantum_ecdlp_series": [
+    {"year": 2017.5, "logical_qubits": 2330, "toffoli_gates": 1.26e11, "physical_qubits_est": 20000000, "physical_error_rate": 0.001, "runtime_minutes_est": 1440, "citation_id": "roetteler2017"},
+    {"year": 2020.3, "logical_qubits": 2124, "toffoli_gates": 3.0e9, "physical_qubits_est": 13000000, "physical_error_rate": 0.001, "runtime_minutes_est": 480, "citation_id": "haner2020"},
+    {"year": 2023.5, "logical_qubits": 2100, "toffoli_gates": 5.0e7, "physical_qubits_est": 6900000, "physical_error_rate": 0.001, "runtime_minutes_est": 10, "citation_id": "litinski2023"},
+    {"year": 2026.25, "logical_qubits": 1200, "toffoli_gates": 9.0e7, "physical_qubits_est": 500000, "physical_error_rate": 0.001, "runtime_minutes_est": 10, "citation_id": "google2026"},
+    {"year": 2026.57, "logical_qubits": 1151, "toffoli_gates": 4.5e7, "physical_qubits_est": 350000, "physical_error_rate": 0.001, "runtime_minutes_est": 6, "citation_id": "ecdsafail2026"}
+  ],
+  "classical_ecdlp_bounds": [
+    {"label": "Generic Group Lower Bound", "complexity_class": "Omega(q^(1/2))", "constant_c": null, "concrete_log2_ops_256bit": 128.0, "verified_status": "PEER-REVIEWED", "citation_id": "shoup1997"},
+    {"label": "GLV-Accelerated Pollard Rho (secp256k1)", "complexity_class": "O(sqrt(q/6))", "constant_c": null, "concrete_log2_ops_256bit": 126.71, "verified_status": "PEER-REVIEWED", "citation_id": "glv2001"},
+    {"label": "Zhang Dec 2026 L[1/2, sqrt(12)] (core + rough est)", "complexity_class": "L_q[1/2, sqrt(12)]", "constant_c": 3.4641, "concrete_log2_ops_256bit": 151.5, "verified_status": "PREPRINT-UNVERIFIED", "citation_id": "zhang2026"},
+    {"label": "Kiltz Dec 2026 L[1/2, 2] (asymptotic core only, beta=0)", "complexity_class": "L_q[1/2, 2]", "constant_c": 2.0, "concrete_log2_ops_256bit": 87.47, "verified_status": "PREPRINT-UNVERIFIED", "citation_id": "kiltz2026"}
+  ]
+}
